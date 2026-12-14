@@ -4,7 +4,7 @@ The QWELL team's draft briefs end with a pointer to one of QWELL's public pages.
 
 Open these pages in a browser for background and for QWELL's voice. Don't crawl them, load-test them or submit their forms (contact, "Notify me", waitlist or donation forms); [`GUARDRAILS.md`](../GUARDRAILS.md) treats QWELL's websites as live systems. The organizations named or shown on these pages are real, so use them only as examples of the kinds of supporters QWELL works with. Don't contact them, and don't copy them into your data.
 
-## The pages the team drafts point to
+## The pages the briefs point to
 
 - **"QWELL’s mission and invitations to participate"** (Modern Organization Operations): https://qwell.lgbt/ is QWELL's home page. It states the vision in a few lines and invites people to join: "Join Us" and "Join the Team" open the Contact QWELL form, and "Donate" leads to the donation page. The full mission statement is on https://qwell.lgbt/about.
 - **"Examples of organizations QWELL publicly acknowledges"** (Revenue and Community Manager Agents): https://qwell.lgbt/sponsors is a thank-you page with a wall of logos from the businesses, foundations, congregations and partners that have sponsored QWELL, plus buttons to donate or get in touch about sponsorship.

@@ -1,4 +1,4 @@
-*Draft from the QWELL team's Planning Doc (Dec 8, 2026). QWELL chooses the final briefs at the Dec 9 dry run.*
+*QWELL's brief for this track, from the QWELL team's Planning Doc. The track page, [`README.md`](README.md), has the minimum demo and the data; [`CLAUDE.md`](CLAUDE.md) is the agent's version.*
 
 # Impact Dashboards
 
@@ -10,7 +10,7 @@
 
 A year-end report is too late to catch a missed grant milestone, a wave of unactivated volunteers or a decline in service coverage. QWELL reports more than 9,000 Greater Austin research responses. Teams receive fictional aggregates. Real research releases require QWELL approval. Measure the lag from a source update to a usable view.
 
-## One workflow to demo by 8:15
+## One workflow to demo by 8:00
 
 Choose a meaningful change in the data. Ingest it once and refresh a private leadership view and one selected external view. Show the last source update, reporting period, definition and denominator. Explain one decision Clayton should take, who owns it and what changed for the partner. Replay a withheld research row and demonstrate that external viewers cannot recover its count from totals or filters.
 

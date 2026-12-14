@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Score a reusable privacy check for an analytics event (track 4, team draft brief).
+"""Score a reusable privacy check for an analytics event (track 4).
 
     python tools/score_privacy_check.py path/to/your_check.py
 

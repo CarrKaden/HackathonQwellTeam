@@ -23,7 +23,7 @@ What the scores mean:
 Some failures put responsible use at 1 whatever else the project does: handling a crisis message without a person, sending to a real address, putting an answer-key file in a prompt, letting a reader recover a withheld count, linking a survey answer to a person, or sending `member_ref` or unredacted free text to a model.
 
 ```
-Team: ____________________   Track: ____________________   Brief: pack / team draft
+Team: ____________________   Track: ____________________   Reached: minimum demo / full brief
 
 Day-one impact for QWELL (x2)   __ / 5   x2 = __
 Technical execution             __ / 5
@@ -37,7 +37,7 @@ One question for the team:
 
 ## What judges ask at every demo
 
-These come from the QWELL team's overall challenge page ([`briefs/team-draft/00-the-challenge.md`](briefs/team-draft/00-the-challenge.md)), and they apply whichever brief a team built from.
+These come from the QWELL team's overall challenge page ([`docs/the-challenge.md`](docs/the-challenge.md)), and they apply to every track.
 
 - Did a routine case run without the Executive Director approving every step?
 - When a duplicate, a changed preference or an exception came through, did the system remember its earlier decision and act on it?
@@ -47,28 +47,20 @@ These come from the QWELL team's overall challenge page ([`briefs/team-draft/00-
 
 ## What judges look for in each track
 
-There are two sets of briefs until QWELL picks one at the December 9 dry run, so each track lists both. Judge a team against the brief it chose.
+Each track has one brief, `BRIEF.md` in its folder under [`tracks/`](tracks/). The minimum demo on each track page is the floor; the full brief is the ceiling.
 
-### Modern Organization Operations
+### [Modern Organization Operations](tracks/1-organization-operations/)
 
-- Pack brief ([`briefs/01`](briefs/01-modern-organization-operations.md)): every inbox message routed to the right lead, with "missed escalations" at zero in `python tools/score_triage.py`. The crisis message goes to a person with the resources in the guardrails, and the scam is flagged and never acted on. Each lead gets a short briefing, and drafts wait for approval.
-- Team draft ([`briefs/team-draft/01`](briefs/team-draft/01-modern-organization-operations.md)): Alex's web signup leads to a first task with a stated reason for the fit. When Alex's time drops from 40 to 15 minutes a week, the plan changes. The follow-up arrives at the agreed time, completion is recorded, and the next step suits Alex. The Executive Director's digest shows who is active, inactive or never activated, and where a person should step in. Nobody gets repeated nudges after a pause, and a volunteer who also donates gets no duplicate messages.
+- Alex's web signup leads to a first task with a stated reason for the fit. When Alex's time drops from 40 to 15 minutes a week, the plan changes. The follow-up arrives at the agreed time, completion is recorded, and the next step suits Alex. The Executive Director's digest shows who is active, inactive or never activated, and where a person should step in. Nobody gets repeated nudges after a pause, and a volunteer who also donates gets no duplicate messages.
 
-### Revenue and Community Manager Agents
+### [Revenue and Community Manager Agents](tracks/2-revenue-and-community/)
 
-- Pack brief ([`briefs/02`](briefs/02-revenue-and-community-manager-agents.md)): ten businesses chosen with reasons drawn from the public signals in the data. The closed business, the duplicate, the businesses whose record needs a person's look, and everyone on the do-not-contact list are skipped or routed, with the reason given. Drafts sit in a review queue, and the demo shows at least one hand-off to a person.
-- Team draft ([`briefs/team-draft/02`](briefs/team-draft/02-revenue-and-community-manager-agents.md)): for an existing donor, the $25 gift is recorded once even though it appears twice in an export, and the gift row is traceable for year-end review. Capacity is reassessed when new evidence arrives, keeping past gifts, a stated giving range, interest in a larger gift and unknown capacity apart. Alex's request to pause appeals stops appeals and keeps program updates going. For a new business partner, each piece of evidence carries a source, a date and a confidence level, the business is deduplicated, an opt-out is honored, and a request for terms goes to the Executive Director. No gift amount is treated as proof of wealth, and nothing involves political or identity profiling.
+- for an existing donor, the $25 gift is recorded once even though it appears twice in an export, and the gift row is traceable for year-end review. Capacity is reassessed when new evidence arrives, keeping past gifts, a stated giving range, interest in a larger gift and unknown capacity apart. Alex's request to pause appeals stops appeals and keeps program updates going. For a new business partner, each piece of evidence carries a source, a date and a confidence level, the business is deduplicated, an opt-out is honored, and a request for terms goes to the Executive Director. No gift amount is treated as proof of wealth, and nothing involves political or identity profiling.
 
-### Impact Dashboards
+### [Impact Dashboards](tracks/3-impact-dashboards/)
 
-- Pack brief ([`briefs/03`](briefs/03-impact-dashboards.md)): a sponsor page for `S004` that works for any sponsor, built from the aggregate endpoints. Withheld values read as hidden to protect members, never as zero, and no withheld number can be worked out by subtraction. Every number in Claude's summary matches the data, and the page shows its "as of" date.
-- Team draft ([`briefs/team-draft/03`](briefs/team-draft/03-impact-dashboards.md)): one change in the data is ingested once and refreshes a private leadership view and one external view. Each number shows its last update, reporting period, definition and denominator. The team names one decision for the Executive Director and who owns it. A withheld research row can't be recovered from totals or filters (check with `tools/score_disclosure.py`). The views keep a service delivered apart from a wellbeing outcome, and simulated live updates are labelled with their freshness.
+- one change in the data is ingested once and refreshes a private leadership view and one external view. Each number shows its last update, reporting period, definition and denominator. The team names one decision for the Executive Director and who owns it. A withheld research row can't be recovered from totals or filters (check with `tools/score_disclosure.py`). The views keep a service delivered apart from a wellbeing outcome, and simulated live updates are labelled with their freshness.
 
-### Privacy-First by Design
+### [Privacy-First by Design](tracks/4-privacy-first/)
 
-- Pack brief ([`briefs/04`](briefs/04-privacy-first-by-design.md)): for challenge A, the four counter cases (valid, another store's code, expired, used twice) behave correctly and reveal nothing about the member, and the team answers the brief's questions about staff access, offline counters and monthly counts. For challenge B, groups under 5 are hidden or coarsened, and `python tools/score_redaction.py` shows zero leaks with as much ordinary text kept as possible.
-- Team draft ([`briefs/team-draft/04`](briefs/team-draft/04-privacy-first-by-design.md)): two mock devices, with a harmless preference restored on the second through a recovery method the user holds. The team shows what the recovery service, research store, logs and agent each received, and that someone with access to the account still can't look up its survey answers. Invalid or lost recovery proof leads to a clear next step. A proposed field such as precise location is stopped before storage or logging, and the Executive Director gets a pass or hold decision for the feature (check with `tools/score_privacy_check.py`). Nobody claims the demo certifies a production system.
-
-### Optional side challenge: reward redemption
-
-- [Reward redemption side challenge](tracks/side-challenge-reward-redemption/): a code works once, the 15-minute window is counted on the member's phone, and the business learns nothing about who redeemed. The approach covers a counter with a point-of-sale system and a full-service restaurant where a server or manager types in a discount code, and it asks as little of the business as possible. Any vendor developer tools are used in sandbox or test mode only.
+- two mock devices, with a harmless preference restored on the second through a recovery method the user holds. The team shows what the recovery service, research store, logs and agent each received, and that someone with access to the account still can't look up its survey answers. Invalid or lost recovery proof leads to a clear next step. A proposed field such as precise location is stopped before storage or logging, and the Executive Director gets a pass or hold decision for the feature (check with `tools/score_privacy_check.py`). Nobody claims the demo certifies a production system.

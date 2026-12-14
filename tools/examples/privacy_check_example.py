@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A minimal privacy check for one analytics event (track 4, team draft brief).
+"""A minimal privacy check for one analytics event (track 4).
 
     python tools/score_privacy_check.py tools/examples/privacy_check_example.py
     python tools/examples/privacy_check_example.py      # runs the brief's two cases

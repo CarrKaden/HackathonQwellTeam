@@ -14,7 +14,7 @@ QWELL's Executive Director keeps a brand book in Canva. Its share link opens onl
 ## Logos
 
 - [`qwell-logo-stacked.png`](qwell-logo-stacked.png) and [`qwell-logo.png`](qwell-logo.png): the QWELL logo, for prototypes built at this event.
-- The GREATER app icon (a white "G" with a pink dot on a black rounded square) appears in [`../assets/screens/onboarding-1-welcome.png`](../assets/screens/onboarding-1-welcome.png).
+- The GREATER app icon is a white "G" with a pink dot on a black rounded square.
 
 ## Color
 

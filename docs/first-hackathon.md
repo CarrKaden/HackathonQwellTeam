@@ -11,7 +11,7 @@ What to expect, in two minutes.
 
 ## What the night looks like
 
-QWELL presents the challenges at 5:20. Teams form at 5:40 and build from 5:50, with mentors walking the room. Submissions are due at **8:15**, demos start at 8:20, and judging and awards follow at 8:45. That's about two and a half hours of building, so the first half hour matters.
+QWELL presents the challenges at 5:20. Teams form at 5:40 and build from 5:50, with mentors walking the room. If you arrive late, there's a second briefing at 6:00. Submissions are due at **8:00**, demos start at 8:20, and judging and awards follow at 8:45. That's about two and a half hours of building, so the first half hour matters.
 
 ## What usually works
 
@@ -24,7 +24,7 @@ QWELL presents the challenges at 5:20. Teams form at 5:40 and build from 5:50, w
 ## Normal things that happen
 
 - Your first idea changes. That's fine.
-- Something breaks just before 8:15. Hand in what works and say what doesn't.
+- Something breaks just before 8:00. Hand in what works and say what doesn't.
 - You get stuck on setup. Ask an organizer or a mentor. Nobody should lose the night to an install.
 - A team isn't working for you. Talk to an organizer early; switching in the first half hour is fine.
 

@@ -2,7 +2,7 @@
 
 **Monday, December 14, 2026 · 5 to 9 pm · Station Austin · with QWELL Community Foundation**
 
-One evening, four real problems from QWELL, an Austin nonprofit building tools for the LGBTQIA+ community. Its first app is **GREATER**, for finding and vouching for places where people are welcome. Small teams build a working prototype with Claude, and everything built tonight is open source and donated to QWELL.
+One evening, four real problems from QWELL, an Austin nonprofit building tools for the LGBTQIA+ community. Its first app is **GREATER** ([greaterapp.org](https://greaterapp.org)), for finding and vouching for places where people are welcome. Small teams build a working prototype with Claude, and everything built tonight is open source and donated to QWELL. To be judged, a project must be released under the MIT License: copy this repo's [`LICENSE`](LICENSE) into your repo's root.
 
 Hosted by Damon Bodine and Ian Kiku, presented by Claude Community Events.
 
@@ -23,7 +23,8 @@ Hosted by Damon Bodine and Ian Kiku, presented by Claude Community Events.
 | 5:20 | Welcome and QWELL's challenge briefs |
 | 5:40 | Teams form and kick off |
 | 5:50 | Build, with mentors around the room |
-| **8:15** | **Submissions due** |
+| 6:00 | Second briefing, for anyone who arrived late |
+| **8:00** | **Submissions due** |
 | 8:20 | Team demos |
 | 8:45 | Judging and awards |
 | 9:00 | Close |
@@ -39,9 +40,13 @@ Teams of up to 5. Each team picks one track.
 | 3 | [**Impact Dashboards**](tracks/3-impact-dashboards/) | QWELL's App Partnerships Lead, showing sponsors and partners real numbers safely |
 | 4 | [**Privacy-First by Design**](tracks/4-privacy-first/) | QWELL's CTO, and every GREATER member who answers a survey |
 
-Each track page has the problem, who it's for, **a minimum demo to get working first**, the full brief, the data and endpoints for it, and what's out of scope. The brief is a direction, not a spec: build what your team thinks will help.
+Each track folder has everything for that track:
 
-**Optional side challenge:** [reward redemption at partner businesses](tracks/side-challenge-reward-redemption/), for teams that finish early or whose Track 4 work leads there.
+- `README.md`: the problem, who it's for, **a minimum demo to get working first**, the data and endpoints, and what's out of scope.
+- `BRIEF.md`: QWELL's full brief.
+- `CLAUDE.md`: the same job written for your coding agent, with the files to use, the checks and the traps judges look for.
+
+The brief is a direction, not a spec: build what your team thinks will help.
 
 **Alex's weeks.** The tracks share one fictional community member, Alex Reyes (they/them). Alex signs up to help with editing on November 2, starts giving $25 a month, then has less free time, mentions giving more at year end, and asks QWELL to pause fundraising appeals while still sending program updates. [`data/story/`](data/story/) has the timeline, and the mock API's scenario clock lets you move through those weeks. Judges will look for a system that remembers what Alex said and changes its behavior.
 
@@ -57,7 +62,7 @@ New to QWELL? [`CONTEXT.md`](CONTEXT.md) covers QWELL, GREATER and the words you
    ```
    `http://127.0.0.1:8787/` lists every endpoint. Messages you post to the mock's outbox stay in memory and are never sent.
 3. **Open your track's page** and get its minimum demo working before anything else.
-4. **Working with Claude.** Open the folder in Claude Code and [`CLAUDE.md`](CLAUDE.md) gives it the background and the rules. To call Claude from your own code, follow [`starter/README.md`](starter/README.md).
+4. **Point your agent at your track.** Open the repo in Claude Code and say which track you're on, for example "We're on track 2. Read `tracks/2-revenue-and-community/CLAUDE.md` and plan the minimum demo." Any other coding agent can start from the same file. To call Claude from your own code, follow [`starter/README.md`](starter/README.md).
 
 ## The rules
 
@@ -70,7 +75,7 @@ New to QWELL? [`CONTEXT.md`](CONTEXT.md) covers QWELL, GREATER and the words you
 
 The full version, with the reasons, is in [`GUARDRAILS.md`](GUARDRAILS.md). Judges treat them as part of the challenge.
 
-## Submit by 8:15 pm
+## Submit by 8:00 pm
 
 One per team: your repo link with [`SUBMISSION.md`](SUBMISSION.md) filled in at its root. It covers the demo, how another volunteer runs and pauses your prototype, what it costs after the free credits, which decisions stay with a person, and a measure for January. A short screen recording helps.
 
@@ -104,20 +109,17 @@ SUBMISSION.md          the template each team fills in
 docs/
   first-hackathon.md   what to expect if this is your first one
   public-links.md      QWELL's public web pages, and what each one shows
-tracks/
-  1-organization-operations/          volunteer journey, Alex, the Monday digest
-  2-revenue-and-community/            donors, business prospects, the outbox
-  3-impact-dashboards/                weekly totals, goals, safe disclosure
-  4-privacy-first/                    two phones, account recovery, the research store
-  side-challenge-reward-redemption/   codes at the counter and the card terminal
-briefs/
-  team-draft/          the full text of each track's brief, from the QWELL team
-  01-04                another angle on each track
+  the-challenge.md     QWELL's overall challenge, across all four tracks
+tracks/                one folder per track: README.md, BRIEF.md and CLAUDE.md
+  1-organization-operations/   volunteer journey, Alex, the Monday digest
+  2-revenue-and-community/     donors, business prospects, the outbox
+  3-impact-dashboards/         weekly totals, goals, safe disclosure
+  4-privacy-first/             two phones, account recovery, the research store
 data/                  a synthetic year of GREATER and QWELL operations; data/README.md describes every file
 mock-api/              a local server in the shape of GREATER's API
 tools/                 the data generator, the checker and the scorers
 starter/               calling Claude from code, with a small example
-brand/, assets/        colors, type, voice, logos and GREATER screens
+brand/                 colors, type, voice and logos
 ```
 
 None of the data is real. The people, businesses, donors, survey answers and numbers were made up for this event, and the emails and phone numbers use reserved test ranges. `python tools/generate_data.py` rebuilds it exactly.

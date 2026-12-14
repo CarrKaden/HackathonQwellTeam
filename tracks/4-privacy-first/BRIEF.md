@@ -1,4 +1,4 @@
-*Draft from the QWELL team's Planning Doc (Dec 8, 2026). QWELL chooses the final briefs at the Dec 9 dry run.*
+*QWELL's brief for this track, from the QWELL team's Planning Doc. The track page, [`README.md`](README.md), has the minimum demo and the data; [`CLAUDE.md`](CLAUDE.md) is the agent's version.*
 
 # Privacy-First by Design
 
@@ -10,7 +10,7 @@
 
 QWELL must preserve research anonymity while allowing account recovery. Analytics, support logs or an AI tool could accidentally join records the product keeps separate. A busy reviewer needs a quick way to verify what is collected and retained. Measure the review time for one proposed collection change.
 
-## One workflow to demo by 8:15
+## One workflow to demo by 8:00
 
 Use two mock devices. On the first, save a harmless account preference and submit a fictional survey answer separately. On the second, restore account access and the preference with a user-held recovery method of your choice. Inspect what the recovery service, research store, logs and agent actually received. Show how a person with access to the account still cannot look up its survey answers in your prototype.
 

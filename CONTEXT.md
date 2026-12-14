@@ -49,7 +49,7 @@ The money and goodwill loop: members earn points by taking part, partner busines
 ## What's in this repo for you
 
 - [`GUARDRAILS.md`](GUARDRAILS.md): the rules every team follows.
-- [`briefs/`](briefs/): one page per challenge track.
+- [`tracks/`](tracks/): one folder per challenge track, with the track page, QWELL's brief and a `CLAUDE.md` for your agent.
 - [`data/`](data/): synthetic data for every track, described in [`data/README.md`](data/README.md).
 - [`mock-api/`](mock-api/): a local API that serves the data with the same field names as the real app.
-- [`brand/BRAND.md`](brand/BRAND.md) and [`assets/screens/`](assets/screens/): colors, type, voice and app screens.
+- [`brand/BRAND.md`](brand/BRAND.md): colors, type, voice and logos.

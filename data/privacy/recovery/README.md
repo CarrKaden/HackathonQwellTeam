@@ -1,4 +1,4 @@
-# privacy/recovery/ (track 4, team draft brief)
+# privacy/recovery/ (track 4)
 
 These files go with the Privacy-First by Design brief in the QWELL team's draft. A member who isn't out moves to a new phone. They should get their account and preferences back, and nobody, including someone with access to the account, should be able to link them to their wellbeing survey answers. The brief also asks for a reusable check that stops a disallowed field, such as precise location or a free-text note, before it is stored or logged.
 

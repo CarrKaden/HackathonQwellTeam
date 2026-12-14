@@ -1,4 +1,4 @@
-# Track 2 data: Revenue and Community Manager Agents (team draft brief)
+# Track 2 data: Revenue and Community Manager Agents
 
 These files support the QWELL team's draft of the Revenue and Community Manager Agents brief. It has two paths. On the donor path, a team nurtures an existing donor beyond the platform's automatic receipt. On the business path, a team finds and qualifies Austin-area businesses from public evidence of community support. Both paths need personal outreach, contact permissions and a handoff to a person.
 

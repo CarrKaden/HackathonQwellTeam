@@ -1,4 +1,4 @@
-*Draft from the QWELL team's Planning Doc (Dec 8, 2026). QWELL chooses the final briefs at the Dec 9 dry run.*
+*QWELL's brief for this track, from the QWELL team's Planning Doc. The track page, [`README.md`](README.md), has the minimum demo and the data; [`CLAUDE.md`](CLAUDE.md) is the agent's version.*
 
 # Modern Organization Operations
 
@@ -14,7 +14,7 @@ Website signups can go unanswered because nobody owns volunteer placement full-t
 
 Create your own opening and signup fields. Explain which decisions depend on skills, interests, availability and contact preferences. Design how the system reconnects with someone after an assignment. If a volunteer also donates, honor their preferences for each purpose and avoid duplicate messages. Keep gift records accessible to finance and research answers outside the relationship record.
 
-## One workflow to demo by 8:15
+## One workflow to demo by 8:00
 
 Start with Alex’s web signup. Have the agent offer a task and explain the fit. Advance time: Alex’s availability changes. Show how the agent adjusts, follows up at the agreed time, records completion, thanks Alex and proposes an appropriate next step. Give Clayton a digest of active, inactive and never-activated people, progress and exceptions. Let him see exactly where his intervention would help.
 

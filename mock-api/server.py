@@ -245,9 +245,10 @@ CODE_FORMAT = re.compile(r"^QW-[A-Z0-9]{4}$")
 
 
 def _find_code(pid, code):
-    """Codes are matched without regard to case or surrounding spaces. Anything that isn't
+    """Codes are matched without regard to case, spaces or the dash. Anything that isn't
     a code issued at this place, including a badly typed one, is simply unknown."""
-    code = code.strip().upper()
+    flat = re.sub(r"[\s-]", "", code).upper()
+    code = f"{flat[:2]}-{flat[2:]}"
     if not CODE_FORMAT.match(code):
         return None
     return next((r for r in REDEMPTIONS.values() if r["code"] == code and r["place_id"] == pid), None)

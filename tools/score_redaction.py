@@ -102,6 +102,9 @@ def score(got, src, key):
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
+    if not Path(sys.argv[1]).is_file():
+        print(f"{sys.argv[1]}: file not found", file=sys.stderr)
+        sys.exit(2)
     res = score(jl(sys.argv[1]), jl(SRC), jl(KEY))
     if res["missing"]:
         print(f"missing responses: {len(res['missing'])} (first: {', '.join(res['missing'][:5])})")

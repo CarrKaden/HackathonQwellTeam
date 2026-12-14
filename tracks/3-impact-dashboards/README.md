@@ -2,13 +2,15 @@
 
 > How might we show Clayton what is changing today, while a civic leader, a business sponsor and a donor each get a useful, accurate account of the work they support?
 
+**Working with an agent.** Open the repo in Claude Code and say which track you're on, or point any coding agent at [`CLAUDE.md`](CLAUDE.md) in this folder. It has the job, the files to use, the checks and the traps. QWELL's full brief is [`BRIEF.md`](BRIEF.md). GREATER itself is at [greaterapp.org](https://greaterapp.org): read it for context, but never connect to it or test it. The mock API stands in.
+
 **Who it's for.** QWELL's App Partnerships Lead, who turns program evidence into decisions for leadership and useful updates for partners. Clayton Gibson, QWELL's Executive Director, gets a private view to act on. Civic partners, business sponsors and donors each get a view of the work they support.
 
 **Today.** A year-end report comes too late to catch a missed grant milestone, a wave of volunteers who were never activated or a drop in service coverage. A single sponsor update means someone gathers tallies, checks what each count means and writes an explanation. The team's planning estimate is 30 to 45 minutes per update, and the brief asks you to measure the lag from a source update to a usable view. Request counts are easy to mistake for unique people or for better wellbeing. QWELL's real research has more than 9,000 Greater Austin responses, and any real release needs QWELL's approval, so teams work from fictional aggregates.
 
 **If you crack it.** New numbers come in once, and the leadership view and a partner's view both update, with every number showing its date, definition and denominator. Clayton sees the exception that needs a decision, and partners get a number they can explain accurately.
 
-## What to demo by 8:15
+## What to demo by 8:00
 
 ### First, the minimum
 
@@ -30,7 +32,7 @@ Label the figures as fictional. The pack's weekly data for the same kind of prog
 - Replay the withheld research row and show that external viewers can't recover its count from totals or filters.
 - Keep a service delivered apart from a wellbeing outcome, and turn the same approved number into an update track 2's donor agent can reuse.
 
-Read the [full brief](../../briefs/team-draft/03-impact-dashboards.md) for what each audience should get.
+Read the [full brief](BRIEF.md) for what each audience should get.
 
 ### Alex's weeks
 
@@ -106,7 +108,3 @@ python tools/score_disclosure.py my_external_view.csv    # your view; exit code 
 - Identifiable respondents, participant-level data or small-group disclosure.
 - Causal claims the source doesn't support, such as saying a referral improved someone's health.
 - QWELL's real figures. Every number in the pack is invented, so label your demo figures as fictional.
-
-## Another angle on this track
-
-The pack's original brief asks for a sponsor impact page for Blanco Credit Union (`S004`, renewing January 8, 2027), built from the `/impact/...` aggregate endpoints so it works for any sponsor, with counts from 1 to 4 shown as hidden to protect members. See [`briefs/03-impact-dashboards.md`](../../briefs/03-impact-dashboards.md).

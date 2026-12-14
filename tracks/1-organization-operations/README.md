@@ -2,15 +2,17 @@
 
 > How might we give everyone who offers to help a personal welcome, a first task that fits and a reason to come back, even when the operations lead is off shift?
 
+**Working with an agent.** Open the repo in Claude Code and say which track you're on, or point any coding agent at [`CLAUDE.md`](CLAUDE.md) in this folder. It has the job, the files to use, the checks and the traps. QWELL's full brief is [`BRIEF.md`](BRIEF.md). GREATER itself is at [greaterapp.org](https://greaterapp.org): read it for context, but never connect to it or test it. The mock API stands in.
+
 **Who it's for.** QWELL's General Operations Lead, who helps run IT, operations and partnerships alongside the Executive Director and a volunteer-run team. Executive Director Clayton Gibson gets a clear view of who is waiting and which decisions need the Executive Director. Volunteers and donors get replies that remember what they said, and finance gets gift records it can check.
 
 **Today.** "Someone signs up on QWELL's website to volunteer," writes Clayton. Without anyone dedicated to placing them, "that generous person is never activated." Nobody owns volunteer placement full-time, so signups can go unanswered. In the pack's data, as of December 13, 65 of the 84 people in the volunteer pipeline have not contributed yet, and 14 website signups have had no reply at all. The 16 people who did a first task took a median of 11 days to get there. Donation platforms send their own receipts, but the gift record and the thank-you are done by hand. The planning estimates are 25 minutes per signup, 150 leadership minutes per 10 signups and 10 to 15 minutes per gift. Nobody has timed this work yet, so treat them as guesses.
 
 **If you crack it.** Every new volunteer hears back quickly and gets a task that fits, without the operations lead doing each step by hand. Clayton reads one short digest that shows which decisions need a person.
 
-## What to demo by 8:15
+## What to demo by 8:00
 
-Get the minimum working first, so your team has something to show at 8:15. Then build toward the full brief.
+Get the minimum working first, so your team has something to show at 8:00. Then build toward the full brief.
 
 ### First, the minimum
 
@@ -28,7 +30,7 @@ The notice isn't in the data files, so paste it in. To try the same steps on pac
 
 ### Then, the full brief
 
-Start from Alex's web signup and play the weeks forward on the scenario clock. You design the openings, signup fields, task descriptions and messages. The files are a starting point, and the [full brief](../../briefs/team-draft/01-modern-organization-operations.md) has the design questions and the January measures.
+Start from Alex's web signup and play the weeks forward on the scenario clock. You design the openings, signup fields, task descriptions and messages. The files are a starting point, and the [full brief](BRIEF.md) has the design questions and the January measures.
 
 - The agent offers Alex a first task and explains why it fits.
 - Advance time until Alex's availability drops. The agent adjusts the plan.
@@ -71,7 +73,6 @@ Alex Reyes (they/them, fictional) signs up on November 2 offering editing help, 
 | `GET /contact-preferences` | Status for each purpose by `?email=` or `?entity_id=`, plus the do-not-contact flag |
 | `POST /outbox`, `GET /outbox`, `GET /outbox/{item_id}`, `POST /outbox/reset` | Records drafts as `recorded_not_sent` and refuses (409) a paused or opted-out purpose |
 | `GET /test-inbox` | Messages to QWELL that have arrived by the clock time: Alex's emails and the platform's gift notices |
-| [`tools/score_triage.py`](../../tools/score_triage.py) | Scores inbox routing for the other angle below. The main brief has no scorer |
 
 ## Start here
 
@@ -85,7 +86,7 @@ curl -s -X POST http://127.0.0.1:8787/clock/advance -d '{"to": "availability_dro
 curl -s "http://127.0.0.1:8787/org/opportunities?remote=1&max_minutes=15"
 curl -s "http://127.0.0.1:8787/org/activation?as_of=2026-12-13"
 
-# No scorer for this brief. For the other angle: python tools/score_triage.py your_triage.csv
+# This track has no scorer. Check your digest's counts against GET /org/activation for the same date.
 ```
 
 `curl -s http://127.0.0.1:8787/` lists every endpoint. The clock only moves forward; `POST /clock/reset` starts over.
@@ -114,7 +115,3 @@ curl -s "http://127.0.0.1:8787/org/activation?as_of=2026-12-13"
 - Assuming an extra volunteer manager.
 - Automatic email. Nothing is actually sent; drafts go to the mock outbox.
 - Any live QWELL system: the GREATER app, QWELL's websites, Discord or accounts. The mock API stands in for all of them.
-
-## Another angle on this track
-
-The pack's original brief starts on Monday morning, December 14, from the Executive Director's side: route 34 inbox messages to the five leads, flag the ones a person must handle (a crisis message and a scam among them) and write each lead a short briefing, checked with `tools/score_triage.py`. Read it at [`briefs/01-modern-organization-operations.md`](../../briefs/01-modern-organization-operations.md).

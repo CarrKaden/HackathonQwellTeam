@@ -17,13 +17,13 @@ In late November 2026 QWELL approved a rebuild of GREATER to its newest design. 
 
 The rule: the server may know **that** a member finished a step. It never stores **what** they answered next to who they are.
 
-- **Profile answers stay on the phone.** The "Getting to know you" quest asks about identity, interests, values and how the member gets around. Those answers are saved only in the phone's encrypted app storage, filed under the signed-in member. The profile page and any personalization read them there. Logging out erases them, and another person signing in on the same phone sees none of them.
+- **Profile answers stay on the phone.** The "Getting to know you" quest asks about identity, interests, values and how the member gets around. Those answers are saved only in the phone's encrypted app storage, filed under the signed-in member. The profile page and any personalization read them there. Logging out or deleting the account erases them, and so does another person signing in on the same phone. When a sign-in simply runs out, they stay with that member and come back when the member signs in again. On iPhones they are kept for that one device only, so they never sync or restore onto another phone.
 - **Points without the answers.** When a member finishes a step, the app tells the server only that the step is done. The server pays it once, as before. The answers never travel with that request. The server could only ever check the shape of an answer, so this opens no new way to earn points.
 - **Feedback goes to a separate research store.** Beta feedback is sent without the sign-in session. For each quest the phone makes a random key. The server keeps only a one-way hash of it, so later answers for the same quest join one record and the phone can delete that record. A record has no account, session, email, IP address or timestamp. Feedback and profile answers would use different keys, so the two can't be joined.
-- **Timing.** The phone holds each submission for a random 1 to 24 hours before sending it. Each night the server rewrites the research records in random order. Without these steps, the time a record arrived and its place in storage would sit next to the member's finished step and give them away.
-- **Reading it.** Members can't read research records. The team sees counts only, with the 5-floor: an answer given by fewer than 5 records is left out along with its label, and free text is never counted.
-- **Not sent for research:** profile answers. If QWELL later wants them for research, the proposal is an opt-in question that is off by default.
-- **Earlier preview data:** feedback stored before the fix moved to the research store without its accounts, in random order. Profile answers stored before the fix were deleted, not moved, because nobody agreed to research use.
+- **Timing.** The phone holds each submission for a random 1 to 24 hours before sending it. About a minute after records arrive, and again each night, the server rewrites the research records in random order. Without these steps, the time a record arrived and its place in storage would sit next to the member's own recent activity and give them away.
+- **Reading it.** Members can't read research records. The team sees counts only, with the 5-floor: an answer given by fewer than 5 records is left out along with its label, and free text is never counted. Counts are of records, not people: research records are sent without the sign-in, so one person could send several. The proposed fix, before public launch, is a one-time anonymous token handed out when a step is paid and spent with the record, so the server can tell a token is genuine without learning whose it is.
+- **Not sent for research:** profile answers. If QWELL later wants them for research, the proposal is an opt-in question that is off by default. Until that question exists, the server refuses them.
+- **Earlier preview data:** feedback stored before the fix moved to the research store without its accounts and with any free text removed, in random order. Free text could name someone, and a record with no key could never be deleted. Profile answers stored before the fix were deleted, not moved, because nobody agreed to research use.
 
 ## Where a link could still appear
 
@@ -60,6 +60,7 @@ Nobody has settled this. A team that shows a username that can't collide, can be
 2. **Moving profile answers to a new phone.** Today they don't move. A recovery code could come back to protect an encrypted backup of them, so they could move without the server reading them, but that isn't in the first version.
 3. **Closing the network gap.** When the relay for research answers arrives, and what members are told until then.
 4. **A research copy of profile answers.** Whether to ask at all, and how to word an opt-in that is off by default.
+5. **Counting people, not records.** How to stop one person sending many research records without tying any record to an account.
 
 ## What this means for your design
 

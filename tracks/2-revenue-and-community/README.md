@@ -2,13 +2,15 @@
 
 > How might we help a small nonprofit earn a second conversation with someone who has already given, and find its next business partner across Austin, Round Rock and San Marcos?
 
+**Working with an agent.** Open the repo in Claude Code and say which track you're on, or point any coding agent at [`CLAUDE.md`](CLAUDE.md) in this folder. It has the job, the files to use, the checks and the traps. QWELL's full brief is [`BRIEF.md`](BRIEF.md). GREATER itself is at [greaterapp.org](https://greaterapp.org): read it for context, but never connect to it or test it. The mock API stands in.
+
 **Who it's for.** QWELL's Executive Director, who owns the donor relationship, sets QWELL's message and can approve an individualized ask or a commitment to a business partner. The volunteers who research prospects and write follow-ups get time back. Donors hear what their support made possible, and businesses get replies that respect what they asked.
 
 **Today.** A receipt from ActBlue for Charities or BetterUnite closes the transaction. A donor can give every month, get the platform's automatic receipts and never hear what their support made possible. QWELL still needs personal follow-up, program news that matters to each donor and a way to spot a larger opportunity. For a new business, finding a credible giving record and the right decision-maker takes scarce volunteer time. A promising introduction can go quiet between shifts, and a repeated ask can damage a relationship, especially after someone has declined. The team's planning estimate is 15 to 20 minutes per prospect for the director to read an introduction, check the last exchange and decide how to reply. Real research and stewardship time hasn't been measured. QWELL plans to baseline it in January.
 
 **If you crack it.** The Executive Director opens one short update and sees who should hear from QWELL next, what QWELL can say to them and where a person needs to step in. Routine follow-up keeps moving between shifts, and nobody gets an ask they already turned down.
 
-## What to demo by 8:15
+## What to demo by 8:00
 
 ### First, the minimum
 
@@ -39,7 +41,7 @@ Choose one relationship and take it through several simulated weeks. Whichever p
 - Deduplicate the business and qualify the opportunity.
 - Run an outreach sequence in a test inbox, then respond to a reply, an opt-out or a request for terms.
 
-The brief allows Gmail, Mailchimp, Attio, a custom CRM or a file adapter. The pack has no test account for the first three, so the mock API's outbox or a file adapter is the quick route. QWELL's January measure is relevant replies, qualified conversations, suppressed duplicates and volunteer minutes per relationship advanced. Read the [full brief](../../briefs/team-draft/02-revenue-and-community-manager-agents.md).
+The brief allows Gmail, Mailchimp, Attio, a custom CRM or a file adapter. The pack has no test account for the first three, so the mock API's outbox or a file adapter is the quick route. QWELL's January measure is relevant replies, qualified conversations, suppressed duplicates and volunteer minutes per relationship advanced. Read the [full brief](BRIEF.md).
 
 ### Alex's weeks
 
@@ -117,7 +119,3 @@ python tools/score_dedupe.py your_duplicates.csv
 - Promises about sponsorship terms, and any claim the data doesn't support.
 - Personal wealth scoring, political or identity profiling, and treating a gift amount as proof of wealth.
 - A donor portal. The minimum demo needs no CRM, and for the full brief a custom CRM or a file adapter is fine.
-
-## Another angle on this track
-
-The pack's original brief, [`briefs/02-revenue-and-community-manager-agents.md`](../../briefs/02-revenue-and-community-manager-agents.md), starts from GREATER's reward partners. Its prospecting agent works through the 161 businesses, picks the 10 most worth inviting, skips the ones it shouldn't contact with a reason, and puts first drafts in a review queue for QWELL's Chief Revenue Officer.

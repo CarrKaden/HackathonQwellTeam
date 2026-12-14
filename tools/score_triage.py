@@ -61,6 +61,9 @@ def score(got, key):
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
+    if not Path(sys.argv[1]).is_file():
+        print(f"{sys.argv[1]}: file not found", file=sys.stderr)
+        sys.exit(2)
     with open(KEY, encoding="utf-8") as f:
         key = {r["message_id"]: r for r in csv.DictReader(f)}
     res = score(load(sys.argv[1]), key)

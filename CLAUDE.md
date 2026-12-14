@@ -4,9 +4,16 @@ Context for Claude Code. It loads automatically when a team opens this repo in C
 
 ## What this repo is
 
-The starter pack for the QWELL × Claude Code Impact Lab in Austin on Monday, December 14, 2026, 5 to 9 pm. Submissions are due at 8:15 pm and demos start at 8:20. QWELL Community Foundation is an Austin LGBTQIA+ nonprofit, and GREATER (greaterapp.org) is its anonymous community app. Each team builds one working prototype in one evening for one of four tracks: Modern Organization Operations, Revenue and Community Manager Agents, Impact Dashboards, and Privacy-First by Design. Everything in `data/` is synthetic.
+The starter pack for the QWELL × Claude Code Impact Lab in Austin on Monday, December 14, 2026, 5 to 9 pm. Submissions are due at 8:00 pm and demos start at 8:20. QWELL Community Foundation is an Austin LGBTQIA+ nonprofit, and GREATER (greaterapp.org) is its anonymous community app. Each team builds one working prototype in one evening for one of four tracks: Modern Organization Operations, Revenue and Community Manager Agents, Impact Dashboards, and Privacy-First by Design. Everything in `data/` is synthetic.
 
-Before planning a build, read `CONTEXT.md` (QWELL, GREATER and a glossary), `GUARDRAILS.md` (the rules), the team's track page in `tracks/`, the full brief it links to, `data/README.md`, and the README in the track's data folder.
+## Start here
+
+Each track's folder in `tracks/` holds a `CLAUDE.md` written for you: the job, the build order, the files and endpoints to use, the checks and the traps judges look for. If you don't know the team's track yet, ask, then read that file and the files it lists before planning. Stay inside what it lists unless the team asks for more. For background, `CONTEXT.md` covers QWELL, GREATER and a glossary.
+
+- Track 1, Modern Organization Operations: `tracks/1-organization-operations/CLAUDE.md`
+- Track 2, Revenue and Community Manager Agents: `tracks/2-revenue-and-community/CLAUDE.md`
+- Track 3, Impact Dashboards: `tracks/3-impact-dashboards/CLAUDE.md`
+- Track 4, Privacy-First by Design: `tracks/4-privacy-first/CLAUDE.md`
 
 ## Guardrails in brief
 
@@ -26,35 +33,30 @@ Hand it to a person on the team right away. An agent never tries to counsel anyo
 
 ## Briefs, judging and submission
 
-Each track has a folder in `tracks/` whose README is the entry page: a minimum demo to get working first, then the full brief, the data and endpoints, the rules that matter most there and what's out of scope. The full brief text is in `briefs/team-draft/` (the QWELL team's briefs, with an overall challenge page, `00-the-challenge.md`). `briefs/01`–`04` offer another angle on each track. If it isn't clear which brief a team is building from, ask. The optional side challenge is `tracks/side-challenge-reward-redemption/`. Suggest teams get the minimum demo running before they build toward the full brief: there are only about two and a half hours. Judges use `JUDGING.md`, where day-one impact for QWELL counts double. Every team fills in `SUBMISSION.md`.
+Each track folder has three files: `README.md` (the track page for people: a minimum demo to get working first, the data, the rules and what's out of scope), `BRIEF.md` (QWELL's full brief) and `CLAUDE.md` (the agent's version). QWELL's overall challenge is `docs/the-challenge.md`. Get the minimum demo running before building toward the full brief: there are only about two hours. Judges use `JUDGING.md`, where day-one impact for QWELL counts double. Every team fills in `SUBMISSION.md` and releases its project under the MIT License (copy `LICENSE`).
 
-Alex Reyes (they/them) is a fictional community member whose weeks run through the team drafts: a volunteer signup, a $25 monthly gift, less free time, interest in giving more, then a request to pause fundraising appeals while still getting program updates. `data/story/` has the timeline. A good prototype remembers what Alex said and changes its behavior.
+Alex Reyes (they/them) is a fictional community member whose weeks run through the briefs: a volunteer signup, a $25 monthly gift, less free time, interest in giving more, then a request to pause fundraising appeals while still getting program updates. `data/story/` has the timeline. A good prototype remembers what Alex said and changes its behavior.
 
 ## Layout
 
 ```
 CONTEXT.md, GUARDRAILS.md     background and rules
 JUDGING.md, SUBMISSION.md     the scorecard and the template each team fills in
-tracks/                       one folder per track (1- to 4-) plus side-challenge-reward-redemption/: start here
-briefs/                       team-draft/ (full brief text from the QWELL team), 01-04 (another angle)
-docs/                         first-hackathon.md, public-links.md
-data/README.md                the data dictionary for the core files
-data/shared/                  places, rewards, businesses, sponsors, contact_preferences.csv
+LICENSE                       MIT; every judged project uses it
+tracks/<n>-<name>/            README.md, BRIEF.md and CLAUDE.md for each track: start here
+docs/                         the-challenge.md, first-hackathon.md, public-links.md
+data/README.md                the data dictionary
+data/shared/                  businesses, sponsors, contact_preferences.csv, and app data the mock API loads
 data/story/                   Alex's profile, timeline and the scenario clock
-data/org-ops/                 track 1 (pack): inbox, tasks, calendar, grants, volunteers
-data/org-ops/volunteer-journey/   track 1 (team draft): signups, opportunities, onboarding
-data/fundraising/             track 2 (pack): donors, gifts, CRM history, do-not-contact
-data/fundraising/track2/      track 2 (team draft): platform exports, replies, public sources
-data/impact/                  track 3 (pack): sponsor, partner and org-wide aggregates
-data/impact/dashboard/        track 3 (team draft): weekly totals, goals, release labels, live-drop/
-data/privacy/                 track 4 (pack): redemptions, POS profiles, survey, free text
-data/privacy/recovery/        track 4 (team draft): privacy cases, field policy, research store
-data/redemption/              side challenge: restaurant cases, code pools, POS capabilities
+data/org-ops/volunteer-journey/   track 1: signups, opportunities, onboarding
+data/fundraising/track2/      track 2: platform exports, replies, public sources
+data/impact/dashboard/        track 3: weekly totals, goals, release labels, live-drop/
+data/privacy/recovery/        track 4: privacy cases, field policy, research store
+data/org-ops/, fundraising/, impact/, privacy/   shared background files; each track's CLAUDE.md says which it uses
 mock-api/                     server.py, openapi.yaml, README.md, ext/ (one file per area)
 tools/                        generator, checker, scorers, smoke test, ext/ helpers
 starter/                      calling Claude from code, with a small example
-brand/, assets/screens/       colors, type, voice, logos and GREATER screens
-docs/public-links.md          QWELL's public pages the briefs point to
+brand/                        colors, type, voice and logos
 ```
 
 ## Running things
@@ -77,11 +79,12 @@ python tools/test_scorers.py    # self-test the scorers against the answer keys
 
 ## Where each track's data is
 
-- **Modern Organization Operations.** Pack brief: `data/org-ops/` (`inbox.jsonl`, `tasks.csv`, `calendar.csv`, `grants.csv`, `budget_monthly.csv`, `volunteers.csv`, `meeting-notes/`). Score routing with `python tools/score_triage.py your_triage.csv`. Team draft: `data/org-ops/volunteer-journey/`, `data/story/` and `data/shared/contact_preferences.csv`.
-- **Revenue and Community Manager Agents.** Pack brief: `data/shared/businesses.csv`, `data/fundraising/` and `data/shared/sponsors.csv`. Team draft: `data/fundraising/track2/` (ActBlue for Charities and BetterUnite exports, donor replies, program updates, capacity evidence, prospect notes, `public-sources/`, `past-emails/`). Score de-duplication of the exports with `python tools/score_dedupe.py your_duplicates.csv`.
-- **Impact Dashboards.** Pack brief: `data/impact/` and the `/impact/...` endpoints. Team draft: `data/impact/dashboard/`, with next week's files in `live-drop/`. Check disclosure with `tools/score_disclosure.py`.
-- **Privacy-First by Design.** Pack brief: `data/privacy/` and the `/staff/...` and `/redemptions` endpoints. Score redaction with `python tools/score_redaction.py your_redacted.jsonl`. Team draft: `data/privacy/recovery/`, checked with `tools/score_privacy_check.py` (example in `tools/examples/privacy_check_example.py`).
-- **Side challenge, reward redemption:** `data/redemption/`.
+Each track's `CLAUDE.md` lists its files, endpoints and scorer. In short:
+
+- **Track 1:** `data/org-ops/volunteer-journey/`, `data/story/`, `data/shared/contact_preferences.csv`. No scorer; check counts against `GET /org/activation`.
+- **Track 2:** `data/fundraising/track2/`, `data/fundraising/do_not_contact.csv`, `data/shared/contact_preferences.csv`. Score de-duplication with `python tools/score_dedupe.py your_duplicates.csv`.
+- **Track 3:** `data/impact/dashboard/`, with next week's files in `live-drop/`. Check disclosure with `python tools/score_disclosure.py your_view.csv`.
+- **Track 4:** `data/privacy/recovery/`. Score the field check with `python tools/score_privacy_check.py your_check.py` (example in `tools/examples/privacy_check_example.py`).
 
 The docstring at the top of each scorer says what input file it expects.
 

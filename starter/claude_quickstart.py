@@ -2,7 +2,7 @@
 """A small working example: read one sponsor's numbers from the mock API, ask Claude
 for a short summary, and check every number in the summary against the data.
 
-    pip install anthropic                  # needs Python 3.10 or newer
+    python -m pip install --upgrade "anthropic>=2"   # needs Python 3.10 or newer
     ant auth login                         # or set ANTHROPIC_API_KEY
     python mock-api/server.py              # in another terminal
     python starter/claude_quickstart.py S004

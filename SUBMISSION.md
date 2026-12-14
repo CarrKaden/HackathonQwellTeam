@@ -1,6 +1,6 @@
 # Submission template
 
-Copy this file to the root of your team's repo as `SUBMISSION.md`, fill in every section, and send your repo link to the organizers by **8:15 pm**. Short answers are fine. Judges read it alongside your demo (see [`JUDGING.md`](JUDGING.md)), and QWELL uses it to decide what to pick up in January.
+Copy this file to the root of your team's repo as `SUBMISSION.md`, fill in every section, and send your repo link to the organizers by **8:00 pm**. Short answers are fine. Judges read it alongside your demo (see [`JUDGING.md`](JUDGING.md)), and QWELL uses it to decide what to pick up in January.
 
 Everything built at the Impact Lab is open source and donated to QWELL. Keep API keys, real names of members or donors, and real contact details out of this file and your repo.
 
@@ -8,13 +8,13 @@ Everything built at the Impact Lab is open source and donated to QWELL. Keep API
 
 - Team name:
 - Team members (as you'd like to be credited; first names or GitHub handles are enough):
-- Track: Modern Organization Operations / Revenue and Community Manager Agents / Impact Dashboards / Privacy-First by Design / reward redemption side challenge
-- Track folder and brief you built from (for example `tracks/2-revenue-and-community/`, and whether you reached the minimum demo, the full brief, or the other angle in `briefs/02-revenue-and-community-manager-agents.md`):
+- Track: Modern Organization Operations / Revenue and Community Manager Agents / Impact Dashboards / Privacy-First by Design
+- How far you got: the minimum demo on your track page, or which parts of the full brief in your track's `BRIEF.md`:
 - The QWELL user named in the brief (a role, for example the Executive Director):
 
 **Summary.** One paragraph: what you built, who at QWELL uses it, and what changes for them.
 
-## 2. The demo judges see by 8:15
+## 2. The demo judges see by 8:00
 
 Describe the run you'll show, step by step, using the pack's fictional data. The QWELL team asks every team to show these four things:
 
@@ -112,5 +112,6 @@ Baseline staff time is unverified, so measure it in the pilot.
 ## 10. Repo
 
 - Repo URL:
+- MIT License in the repo's root (required for judging; copy [`LICENSE`](LICENSE) from this pack): yes / no
 - Commit or tag to judge:
 - Screenshots or a short video (optional):

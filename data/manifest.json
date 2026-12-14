@@ -56,24 +56,6 @@
       "cases": 4,
       "policy_components": 6
     },
-    "redemption": {
-      "pos_systems": 7,
-      "restaurant_cases": 6,
-      "place_methods": 40,
-      "methods": {
-        "in_app_code": 7,
-        "pool_code": 12,
-        "qr_scan": 21
-      },
-      "pools": 22,
-      "pool_codes": 382,
-      "pool_code_status": {
-        "issued": 1,
-        "unused": 253,
-        "used": 127,
-        "void": 1
-      }
-    },
     "story": {
       "alex_events": 20,
       "contact_preference_rows": 2244,

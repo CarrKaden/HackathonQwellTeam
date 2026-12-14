@@ -2,13 +2,15 @@
 
 > How might we let a member who isn't out move to a new phone and get their account back, without anyone being able to link them to their wellbeing survey answers?
 
+**Working with an agent.** Open the repo in Claude Code and say which track you're on, or point any coding agent at [`CLAUDE.md`](CLAUDE.md) in this folder. It has the job, the files to use, the checks and the traps. QWELL's full brief is [`BRIEF.md`](BRIEF.md). GREATER itself is at [greaterapp.org](https://greaterapp.org): read it for context, but never connect to it or test it. The mock API stands in.
+
 **Who it's for.** QWELL's CTO / Lead Designer. They guide volunteer app developers, have limited time for technical review, and need a testable pattern that a part-time volunteer developer can reuse in GREATER. The member gains the most: someone who isn't out, who answers the wellbeing survey and later changes phones. The Executive Director gets a clear pass or hold decision for each proposed feature.
 
 **Today.** GREATER is QWELL's anonymous app for wellbeing research, and its beta is planned for January. QWELL has to keep research answers anonymous and still let people recover their accounts. Analytics, support logs or an AI tool could join records the product keeps apart. When a developer proposes a new event, the CTO reads its definition and traces by hand what gets logged. The team's planning estimate is 20 to 30 minutes per proposed event. One overlooked notes field could expose something a member shared in confidence.
 
 **If you crack it.** The CTO gets a small, tested pattern volunteers can rerun: recovery on a new phone that never touches survey answers, and a check that stops a risky field before it is stored or logged. The team's January measure is whether a second volunteer can rerun the passing and failing cases and explain exactly what moves to a new device.
 
-## What to demo by 8:15
+## What to demo by 8:00
 
 ### First, the minimum
 
@@ -29,7 +31,7 @@ The event is a challenge fixture with no GREATER production schema behind it. `t
 - Give the director a feature-level pass or hold decision, the assumptions behind it, and what needs review before deployment.
 - Measure the review time for one proposed collection change.
 
-Read the [full brief](../../briefs/team-draft/04-privacy-first-by-design.md).
+Read the [full brief](BRIEF.md).
 
 ### Alex's weeks
 
@@ -54,8 +56,6 @@ Alex's storyline touches this track once. On 2026-12-10 Alex emails QWELL to say
 | `GET /privacy/policy`, `POST /privacy/check` | The field policy, and a check that returns pass or hold with reasons. |
 | [`tools/score_privacy_check.py`](../../tools/score_privacy_check.py) | Scores your `check(event)` on 7 cases, then searches its output and logs for rejected values. |
 | [`tools/examples/privacy_check_example.py`](../../tools/examples/privacy_check_example.py) | A short reference check that passes the scorer. |
-| [`data/privacy/`](../../data/privacy/) | The pack brief's files: `survey_responses.csv` (3,200 rows), `survey_free_text.jsonl` (420 answers), `redemptions.csv` (4,504 rows), `pos_profiles.csv` (40 partners). |
-| [`tools/score_redaction.py`](../../tools/score_redaction.py) | Scores free-text redaction for the pack brief's Challenge B. |
 
 ## Start here
 
@@ -76,14 +76,13 @@ curl -s http://127.0.0.1:8787/inspect/logs
 python tools/examples/privacy_check_example.py                       # runs the brief's two cases
 python tools/score_privacy_check.py tools/examples/privacy_check_example.py
 python tools/score_privacy_check.py path/to/your_check.py
-python tools/score_redaction.py my_redacted.jsonl                    # pack brief, Challenge B
 ```
 
 ## Rules that matter most here
 
 - Survey answers are never linked to a person. Keep them out of the account store, logs, agent context and any CRM.
-- Identifying fields stay local. Precise location and IP addresses never get stored or logged, and `member_ref` in `redemptions.csv` never goes to a model or onto a page.
-- Free text goes through a local redaction step before any model sees it. Never put a file from `data/privacy/answer-keys/` in a prompt.
+- Identifying fields stay local. Precise location and IP addresses never get stored or logged.
+- Free text goes through a local check before any model sees it. Never put a file from an `answer-keys/` folder in a prompt.
 - Recovery codes and survey answers never appear in a log. A rejection message names the field and never repeats its value.
 - No secrets in the repo. Read API keys from environment variables.
 
@@ -103,7 +102,3 @@ python tools/score_redaction.py my_redacted.jsonl                    # pack brie
 - An app rewrite or a privacy portal. Keep the check small enough to reuse in a second feature.
 - Certifying anonymity. A hackathon demo can't certify a production system.
 - Any live QWELL system (the GREATER app or its API, qwell.lgbt, greaterapp.org) and any real member data.
-
-## Another angle on this track
-
-The pack's original brief, [`briefs/04-privacy-first-by-design.md`](../../briefs/04-privacy-first-by-design.md), offers two other challenges: anonymous reward codes checked at a partner's counter, or survey results shared safely with free text redacted. If counter codes catch your interest, the optional reward-redemption side challenge in [`../side-challenge-reward-redemption/`](../side-challenge-reward-redemption/) builds on them.

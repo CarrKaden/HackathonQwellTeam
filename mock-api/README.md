@@ -31,12 +31,12 @@ Open `http://127.0.0.1:8787/` to list every endpoint. The full description is in
 
 Member side:
 
-- `POST /redemptions` with `{"reward_id": "...", "check_in": false}` returns a code like `QW-7F3K` that lasts 15 minutes. The mock doesn't check points.
+- `POST /redemptions` with `{"reward_id": "...", "check_in": false}` returns a code like `QW-7F3K` that lasts 15 minutes. The mock doesn't check points. The 15 minutes run on the real clock (`created_at` and `expires_at` are real UTC times), not the scenario clock, so moving the scenario clock doesn't expire a code.
 - `POST /redemptions/{id}/cancel`
 
 Counter side. A code only works at the place that issued it, and a code from another place looks exactly like an unknown code:
 
-- `GET /staff/places/{place_id}/codes/{code}` returns the code, the reward's title and description, the status (`active`, `used`, `expired`, `cancelled`), the expiry time and when it was used. It never returns anything about the member. Codes are matched without regard to case or spaces, and a badly typed code is just `unknown_code`.
+- `GET /staff/places/{place_id}/codes/{code}` returns the code, the reward's title and description, the status (`active`, `used`, `expired`, `cancelled`), the expiry time and when it was used. It never returns anything about the member. Codes are matched without regard to case, spaces or the dash (`qw 7f3k` and `QW7F3K` both find `QW-7F3K`), and a badly typed code is just `unknown_code`.
 - `POST /staff/places/{place_id}/codes/{code}/redeem` marks the code used. Using it again returns `409`.
 
 ## Try it
@@ -57,16 +57,15 @@ Every error is JSON with an `error` field: `400` for a bad body, `404` for somet
 - Points balances aren't tracked.
 - Stats come from a fixed snapshot dated 2026-11-30, the same way the real app serves a daily snapshot.
 
-## Endpoints added for the team's draft briefs
+## Endpoints for the four tracks
 
-`server.py` also loads every file in `ext/`. Each adds one area's endpoints; `GET /` lists all of them (81 in total). The data behind each is described in the README linked here.
+`server.py` also loads every file in `ext/`. Each adds one area's endpoints; `GET /` lists all of them (74 in total). The data behind each is described in the README linked here.
 
 - `/clock`, `/story/alex`, `/contact-preferences`, `/outbox`, `/test-inbox`: the shared scenario clock (it starts at 2026-11-02 09:00 Central and only moves forward; `POST /clock/advance`, `POST /clock/reset`), Alex's story up to the clock, contact preferences as of the clock, and an outbox that records messages, refuses opted-out or paused purposes, and never sends anything. See [`../data/story/README.md`](../data/story/README.md).
 - `/org/...` (track 1): signups, activation, opportunities, onboarding, assignments. See [`../data/org-ops/volunteer-journey/README.md`](../data/org-ops/volunteer-journey/README.md).
 - `/fundraising/...` (track 2): platform exports, replies, program updates, capacity evidence, public sources, campaigns, prospect notes. See [`../data/fundraising/track2/README.md`](../data/fundraising/track2/README.md).
 - `/dashboard/...` (track 3): weekly totals, channels, goals, metrics, release labels, survey aggregates by `?audience=`, population, volunteer activity, service requests, and `POST /dashboard/live-drop` / `reset`. See [`../data/impact/dashboard/README.md`](../data/impact/dashboard/README.md).
 - `/devices/...`, `/recovery/...`, `/research/...`, `/inspect/...`, `/privacy/...` (track 4): the two-phone recovery mock and the field-policy check. See [`../data/privacy/recovery/README.md`](../data/privacy/recovery/README.md).
-- `/redemption/...` (optional side challenge): checkout capabilities, the method per place, restaurant cases and single-use code pools. See [`../data/redemption/README.md`](../data/redemption/README.md).
 
 `openapi.yaml` still describes only the core endpoints above.
 
