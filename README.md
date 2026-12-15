@@ -1,3 +1,23 @@
+# QWELL Ops — HackathonQwellTeam (Track 1: Modern Organization Operations)
+
+**Live demo (event Wi-Fi only): http://10.96.161.215:8900**
+Tabs: [Volunteer signup](http://10.96.161.215:8900/#signup) · [Text QWELL](http://10.96.161.215:8900/#sms) · [Gift notice](http://10.96.161.215:8900/#gift) · [Ops dashboard](http://10.96.161.215:8900/#ops)
+
+One central API on Postgres (`POST /v1/inbound`) with web, SMS (Twilio-format, never sends) and gift-notice entry points, a crisis screen that hands off to a person, consent per purpose, first-task matching, draft approval into the mock outbox, and a digest for the Executive Director. All data is fictional. See [`SUBMISSION.md`](SUBMISSION.md) and [`api/README.md`](api/README.md).
+
+Run it locally:
+
+```bash
+python3 mock-api/server.py                                  # mock API on :8787
+brew services start postgresql@16 && createdb qwell_ops     # once
+python3 -m venv .venv && .venv/bin/pip install -r api/requirements.txt
+DATABASE_URL=postgresql:///qwell_ops .venv/bin/uvicorn main:app --app-dir api --host 0.0.0.0 --port 8900
+```
+
+Then open http://127.0.0.1:8900 on the same machine, or the machine's network IP on port 8900 from another device.
+
+---
+
 # QWELL × Claude Code Impact Lab, Austin
 
 **Monday, December 14, 2026 · 5 to 9 pm · Station Austin · with QWELL Community Foundation**
