@@ -541,3 +541,78 @@ def run_signups():
         else:
             stats["no_fit_queued"] += 1
     return stats
+
+
+# ---- Volunteer dashboard ("My Porchlight") and demo data -----------------
+# Demo only: looks a volunteer up by email with no login. In production this sits
+# behind a magic-link sign-in so people only ever see their own record.
+
+def _me(c, email):
+    from pipeline import norm_email
+    r = c.execute("SELECT person_id FROM contact_points WHERE value_norm=%s", (norm_email(email),)).fetchone()
+    if not r:
+        raise HTTPException(404, "We couldn't find a signup with that email. Try the Front door first.")
+    return c.execute("SELECT * FROM people WHERE id=%s", (r["person_id"],)).fetchone()
+
+
+@app.get("/v1/me")
+def me(email: str):
+    with db.conn() as c:
+        p = _me(c, email)
+        s = latest_signup(c, p["id"]) or {}
+        return {
+            "first_name": p["first_name"], "pronouns": p["pronouns"], "person_ref": p["person_ref"],
+            "minutes_per_week": s.get("minutes_per_week"), "skills": s.get("skills"), "status": s.get("status"),
+            "consents": c.execute("SELECT purpose, status FROM consents WHERE person_id=%s ORDER BY purpose", (p["id"],)).fetchall(),
+            # Only messages a person approved. Drafts are never shown to the volunteer.
+            "messages": c.execute("""SELECT subject, body, created_at FROM messages WHERE person_id=%s AND status='recorded'
+                                     ORDER BY id DESC""", (p["id"],)).fetchall(),
+            "completed": c.execute("SELECT title, completed_at FROM completions WHERE person_id=%s ORDER BY id DESC", (p["id"],)).fetchall(),
+            "waiting_on_us": c.execute("SELECT count(*) n FROM messages WHERE person_id=%s AND status='draft'", (p["id"],)).fetchone()["n"],
+        }
+
+
+class MyPrefs(BaseModel):
+    email: str
+    consents: dict = {}
+    minutes_per_week: Optional[int] = None
+
+
+@app.post("/v1/me")
+def update_me(b: MyPrefs):
+    from pipeline import set_consent, PURPOSES
+    with db.conn() as c:
+        p = _me(c, b.email)
+        for purpose, status in b.consents.items():
+            if purpose in PURPOSES and status in ("opted_in", "paused", "opted_out"):
+                set_consent(c, p["id"], purpose, status, "volunteer dashboard")
+        if b.minutes_per_week:
+            c.execute("UPDATE signups SET minutes_per_week=%s WHERE id=(SELECT max(id) FROM signups WHERE person_id=%s)",
+                      (b.minutes_per_week, p["id"]))
+        db.audit(c, f"volunteer {p['person_ref']}", "self_update", consents=b.consents, minutes=b.minutes_per_week)
+    return me(b.email)
+
+
+FIRST = ["Jordan", "Sam", "Riley", "Avery", "Quinn", "Rowan", "Sky", "Emerson", "Jules", "Marisol", "Dev", "Kai", "Noor", "Theo", "Lupe", "Ash"]
+LAST = ["Nguyen", "Garcia", "Patel", "Brooks", "Kim", "Torres", "Okafor", "Silva", "Reed", "Morales", "Chen", "Bell"]
+SKILLS = ["Editing and proofreading", "Graphic design", "Spreadsheets and data entry", "Event setup and greeting people",
+          "Photography", "Translation, Spanish and English", "Social media", "Phone calls and outreach"]
+TIMES = ["About 15 minutes a week", "About 30 minutes a week", "About 45 minutes a week", "About 60 minutes a week"]
+
+
+@app.post("/v1/demo/fake-signups")
+def fake_signups(n: int = 10):
+    """Fictional people arriving on the Front door, for demos. example.org addresses only."""
+    import random
+    out = []
+    for _ in range(max(1, min(n, 25))):
+        f, l = random.choice(FIRST), random.choice(LAST)
+        tag = random.randint(100, 999)
+        body = WebSignup(first_name=f, last_name=l, email=f"{f.lower()}.{l.lower()}{tag}@example.org",
+                         skills=random.choice(SKILLS), availability=random.choice(TIMES),
+                         remote_only=random.random() < 0.3, how_to_help=["Volunteer"],
+                         ok_to_contact_for=["volunteer_asks", "program_updates"] + (["event_invites"] if random.random() < .5 else []))
+        r = web_signup(body)
+        out.append({"name": f"{f} {l}", "email": body.email, "skills": body.skills, "time": body.availability,
+                    "welcome": (r.get("welcome") or {}).get("task")})
+    return {"created": len(out), "people": out}

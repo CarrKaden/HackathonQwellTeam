@@ -19,6 +19,12 @@
   nav { display:flex; gap:8px; padding:16px 32px; flex-wrap:wrap; }
   nav button { background:rgba(255,255,255,.7); color:var(--ink); }
   nav button.on { background:var(--ink); color:#fff; }
+  nav { align-items:center; }
+  .navlabel { font-size:12px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin-right:2px; }
+  .navsep { width:1px; height:28px; background:rgba(36,33,43,.25); margin:0 10px; }
+  .pref { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--track); gap:12px; }
+  .pref select { width:auto; }
+  .msg { background:var(--surface); border-radius:12px; padding:12px; margin-bottom:10px; white-space:pre-wrap; font-size:15px; }
   main { padding:0 32px 48px; max-width:1240px; }
   .card { background:#fff; border-radius:16px; padding:20px; margin-bottom:16px; }
   .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px 16px; }
@@ -72,10 +78,14 @@
 <header><img src="/logo" alt="QWELL" onerror="this.remove()"><div><h1>Porchlight <span style="font-size:16px;font-weight:700;color:var(--pink)">by QWELL</span></h1>
 <div class="muted" style="font-size:15px;margin-top:-2px">We leave the light on for everyone who offers to help.</div></div></header>
 <nav>
+  <span class="navlabel">Volunteers</span>
   <button data-tab="signup" class="on">Front door</button>
+  <button data-tab="me">My Porchlight</button>
   <button data-tab="sms">Text us</button>
-  <button data-tab="gift">Gift log</button>
+  <span class="navsep"></span>
+  <span class="navlabel">QWELL team</span>
   <button data-tab="ops">Ops desk</button>
+  <button data-tab="gift">Gift log</button>
 </nav>
 <main>
 
@@ -121,6 +131,18 @@
     </form>
     <div id="signupDone" class="confirm hidden"></div>
   </div>
+</section>
+
+<!-- ME -->
+<section id="tab-me" class="hidden">
+  <div class="card">
+    <h2>My Porchlight</h2>
+    <p class="muted" style="margin-top:-8px">See what QWELL has for you, and change how we reach you. <i>(Demo: look up by email. In real use, you'd get a sign-in link by email.)</i></p>
+    <div class="row"><input id="meEmail" type="email" placeholder="you@example.org" style="max-width:340px" onkeydown="if(event.key==='Enter')loadMe()">
+      <button class="pink" onclick="loadMe()">Open my dashboard</button>
+      <button class="ghost" onclick="meEmail.value='alex.reyes@example.net';loadMe()">Open as Alex (demo)</button></div>
+  </div>
+  <div id="meBody"></div>
 </section>
 
 <!-- SMS -->
@@ -170,6 +192,14 @@
       <button class="pink" onclick="runAuto()">Light the porch</button>
     </div>
     <div id="autoResult" class="result"></div>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div><h2 style="margin:0">New people arriving (demo)</h2>
+      <p class="muted" style="margin:4px 0 0">Adds 10 fictional volunteers through the Front door. Watch Porchlight welcome each one with a task that fits.</p></div>
+      <button onclick="fakeSignups()">Add 10 fake signups</button>
+    </div>
+    <div id="fakeResult" class="result"></div>
   </div>
   <div class="card" id="digest"></div>
   <div class="stats" id="stats"></div>
@@ -261,7 +291,7 @@ async function submitSignup(e){
     <p class="muted" style="max-width:640px;margin:16px auto;text-align:left;background:var(--surface);padding:12px;border-radius:12px;white-space:pre-wrap">`+
     (r.welcome?.drafted ? `<b>Porchlight, even off shift:</b> drafted a personal welcome with a first task, <b>${esc(r.welcome.task)}</b>, because it ${esc(r.welcome.why)}. Waiting in Ops for a person to approve.\n` : r.welcome ? `<b>Agent:</b> no welcome drafted. ${esc(r.welcome.reason)}\n` : "")+
     `Behind the scenes: signup #${r.signup_id}${r.merged_with_existing?" · <b>matched an existing person and merged</b>":""}${r.review_ids?.length?` · ${r.review_ids.length} item(s) sent to a person`:""}</p>
-    <button class="ghost" onclick="newSignup()">Sign up someone else</button>`;
+    <div class="row" style="justify-content:center"><button class="pink" onclick="openMe('${esc(body.email||"")}')">Go to My Porchlight</button><button class="ghost" onclick="newSignup()">Sign up someone else</button></div>`;
   window.scrollTo({top:0, behavior:"smooth"});
 }
 function newSignup(){ const f=$("#signupForm"); f.reset(); f.classList.remove("hidden"); $("#signupDone").classList.add("hidden"); }
@@ -370,6 +400,46 @@ async function runAuto(){
 • ${r.merged_duplicates} duplicate person merged (same email, different capitals)
 • ${r.paused_or_withdrawn} paused or withdrawn: no asks drafted
 • Sorted for a person: ${f.access_needs||0} access needs, ${f.route_to_cro||0} business lead for the CRO, ${f.needs_person||0} reply in Spanish`);
+  loadOps();
+}
+function tab(name){ document.querySelector(`nav button[data-tab="${name}"]`).click(); }
+function openMe(email){ tab("me"); if(email){ $("#meEmail").value=email; loadMe(); } }
+const PURPOSE_LABEL = {volunteer_asks:"Volunteer opportunities", program_updates:"Program updates", event_invites:"Event invites", fundraising_appeals:"Fundraising appeals"};
+async function loadMe(){
+  const email=$("#meEmail").value.trim(); if(!email) return toast("Enter your email.", "err");
+  const d = await api(`/v1/me?email=${encodeURIComponent(email)}`); if(d.error){ $("#meBody").innerHTML=""; return; }
+  const cons = Object.fromEntries((d.consents||[]).map(c=>[c.purpose,c.status]));
+  $("#meBody").innerHTML = `
+  <div class="stats">
+    <div class="stat"><span>Your time</span><b>${d.minutes_per_week ?? "—"}<span style="font-size:14px"> min/week</span></b></div>
+    <div class="stat"><span>Tasks done</span><b>${d.completed.length}</b></div>
+    <div class="stat"><span>Messages from QWELL</span><b>${d.messages.length}</b></div>
+  </div>
+  <div class="grid2" style="align-items:start">
+    <div class="card"><h2>Hi ${esc(d.first_name)}${d.pronouns?` <span class="muted" style="font-size:14px">(${esc(d.pronouns)})</span>`:""}</h2>
+      ${d.messages.length ? d.messages.map(m=>`<div class="msg">${m.subject?`<b>${esc(m.subject)}</b>\n`:""}${esc(m.body)}</div>`).join("")
+        : `<p>Thanks for offering to help. ${d.waiting_on_us ? "A person on the QWELL team is reviewing a first task for you now. You'll hear from us soon." : "We'll be in touch soon."}</p>`}
+      ${d.completed.length ? `<h2 style="margin-top:16px">What you've done</h2>`+d.completed.map(t=>`<div>✓ ${esc(t.title)}</div>`).join("") : ""}
+    </div>
+    <div class="card"><h2>How we reach you</h2>
+      <p class="muted" style="margin-top:-8px">Change these any time. Pausing one never stops the others.</p>
+      ${Object.keys(PURPOSE_LABEL).map(p=>`<div class="pref"><span>${PURPOSE_LABEL[p]}</span>
+        <select data-p="${p}">${["opted_in","paused","opted_out"].map(v=>`<option value="${v}" ${(cons[p]||"opted_out")===v?"selected":""}>${{opted_in:"Yes, please",paused:"Pause for now",opted_out:"No thanks"}[v]}</option>`).join("")}</select></div>`).join("")}
+      <div class="pref"><span>Time I can give</span><span class="row" style="gap:6px"><input id="meMins" type="number" min="5" step="5" value="${d.minutes_per_week??""}" style="width:90px"> min/week</span></div>
+      <div class="row" style="margin-top:12px"><button class="pink" onclick="saveMe()">Save my choices</button></div>
+    </div>
+  </div>`;
+}
+async function saveMe(){
+  const consents={}; document.querySelectorAll("#meBody select[data-p]").forEach(s=>consents[s.dataset.p]=s.value);
+  const m=parseInt($("#meMins").value)||null;
+  const r = await api("/v1/me", {email:$("#meEmail").value.trim(), consents, minutes_per_week:m});
+  if(!r.error){ toast("Confirmed. Your choices are saved.", "ok"); loadMe(); }
+}
+async function fakeSignups(){
+  const r = await api("/v1/demo/fake-signups?n=10", {}); if(!r.created) return;
+  toast(`Confirmed. ${r.created} new people arrived and were welcomed.`, "ok");
+  show("#fakeResult", r.people.map(p=>`<b>${esc(p.name)}</b> · ${esc(p.skills)} · ${esc(p.time)} → ${p.welcome?`welcome drafted: <b>${esc(p.welcome)}</b>`:"<span class='muted'>no task fits yet, sent to a person</span>"}`).join("\n"));
   loadOps();
 }
 async function resetAll(){ if(confirm("Clear all demo data?")){ await api("/v1/reset", {}); $("#thread").innerHTML=""; loadOps(); toast("Demo data cleared.", "ok"); } }
