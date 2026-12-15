@@ -172,6 +172,8 @@ def handle(c, ev: Inbound):
         qid = queue(c, "needs_person", f"New {ev.channel} message: {ev.body[:140]}"
                     + (f" | Updated: {'; '.join(changes)}" if changes else ""), pid, event_id)
         result.update(handled_as="queued_for_reply", person_id=pid, review_id=qid, updates=changes)
+        if ev.channel == "sms" and ev.sender.phone:
+            result["reply_draft_id"] = draft_sms_reply(c, pid, ev.sender.phone, changes, event_id)
     c.execute("UPDATE inbound_events SET handled_as=%s, person_id=COALESCE(person_id,%s) WHERE id=%s",
               (result.get("handled_as"), result.get("person_id"), event_id))
     return result
@@ -257,3 +259,28 @@ def apply_updates(c, pid, body, event_id):
     if changes:
         audit(c, "pipeline", "preferences_updated", person_id=pid, changes=changes)
     return changes
+
+
+def draft_sms_reply(c, pid, phone, changes, event_id):
+    """Draft a text back. A person approves it before it's recorded; nothing is sent."""
+    p = c.execute("SELECT first_name FROM people WHERE id=%s", (pid,)).fetchone()
+    has_signup = c.execute("SELECT 1 FROM signups WHERE person_id=%s", (pid,)).fetchone()
+    name = (p or {}).get("first_name")
+    hi = f"Hi {name}," if name else "Hi,"
+    if changes:
+        bits = []
+        for ch in changes:
+            if ch.startswith("availability"):
+                bits.append("we'll keep tasks to " + ch.split("-> ")[1].split(";")[0])
+            elif ch.startswith("fundraising"):
+                bits.append("we've paused fundraising messages and you'll still get program updates")
+        body = f"{hi} thanks for letting us know. Done: {' and '.join(bits)}. No need to reply."
+    elif not has_signup:
+        body = (f"{hi} thanks for texting QWELL! Want to help out? Reply with your first name, "
+                f"what you're good at, and about how much time you have each week, and we'll find a task that fits.")
+    else:
+        body = f"{hi} thanks for your message. A person on the QWELL team will get back to you soon."
+    body += " - QWELL. Reply STOP to opt out."
+    return c.execute("""INSERT INTO messages (person_id, in_reply_to, channel, purpose, to_addr, body, note)
+                        VALUES (%s,%s,'sms','direct_reply',%s,%s,'SMS reply to an incoming text') RETURNING id""",
+                     (pid, event_id, phone, body)).fetchone()["id"]

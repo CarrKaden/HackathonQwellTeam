@@ -454,3 +454,15 @@ def open_tasks(ref: str):
         if i not in done and i not in ids:
             ids.append(i)
     return ids
+
+
+
+@app.get("/v1/sms-thread")
+def sms_thread(phone: str):
+    """Replies a person approved for this phone, for the demo phone screen."""
+    from pipeline import norm_phone
+    n = norm_phone(phone)
+    with db.conn() as c:
+        rows = c.execute("""SELECT id, body, approved_by, outbox_id, status FROM messages
+                            WHERE channel='sms' AND status='recorded' ORDER BY id""").fetchall()
+        return [r for r in rows if norm_phone(c.execute("SELECT to_addr FROM messages WHERE id=%s", (r["id"],)).fetchone()["to_addr"]) == n]
