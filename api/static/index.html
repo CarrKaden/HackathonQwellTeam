@@ -57,7 +57,13 @@
   .compose { display:flex; gap:6px; padding:8px; border-top:1px solid var(--track); }
   .compose input { border-radius:999px; }
   .alert { background:#FDECEC; border-left:4px solid #C8302A; padding:10px 12px; border-radius:8px; font-size:14px; }
-  #toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; padding:10px 18px; border-radius:999px; display:none; z-index:9; }
+  #toast { position:fixed; top:20px; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; padding:12px 22px; border-radius:999px; display:none; z-index:9; font-weight:700; box-shadow:0 6px 24px rgba(0,0,0,.18); max-width:90vw; }
+  #toast.ok { background:#1F7A4D; } #toast.err { background:#C8302A; }
+  body.busy button { opacity:.55; pointer-events:none; }
+  .confirm { text-align:center; padding:32px 16px; }
+  .confirm .tick { width:64px; height:64px; border-radius:50%; background:#1F7A4D; color:#fff; font-size:36px; line-height:64px; margin:0 auto 12px; }
+  .confirm h2 { font-size:28px; line-height:36px; }
+  .formerr { background:#FDECEC; color:#8A1F1A; border-radius:8px; padding:10px 12px; font-weight:600; margin-bottom:12px; display:none; }
   .hidden { display:none; }
 </style>
 </head>
@@ -76,6 +82,7 @@
   <div class="card">
     <h2>Offer to help QWELL</h2>
     <p class="muted" style="margin-top:-8px">Tell us a little about you. A person on our team reads every signup and writes back.</p>
+    <div id="signupErr" class="formerr"></div>
     <form id="signupForm" class="grid2" onsubmit="submitSignup(event)">
       <div><label>First name *</label><input name="first_name" required></div>
       <div><label>Last name</label><input name="last_name"></div>
@@ -110,7 +117,7 @@
         <span class="muted">You can change these choices any time, or reply STOP.</span>
       </div>
     </form>
-    <div id="signupResult" class="result"></div>
+    <div id="signupDone" class="confirm hidden"></div>
   </div>
 </section>
 
@@ -191,15 +198,23 @@
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-function toast(m){ const t=$("#toast"); t.textContent=m; t.style.display="block"; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display="none",3500); }
+function toast(m, kind){ const t=$("#toast"); t.textContent=m; t.className=kind||""; t.style.display="block"; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display="none",4000); }
 async function api(path, body, form){
   const opt = body===undefined ? {} : form
     ? {method:"POST", body:new URLSearchParams(body)}
     : {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)};
-  const r = await fetch(path, opt); const ct = r.headers.get("content-type")||"";
-  const d = ct.includes("json") ? await r.json() : await r.text();
-  if(!r.ok) toast((d && d.detail) ? (typeof d.detail==="string"?d.detail:"Check the form") : "Something went wrong");
-  return d;
+  if(opt.method) document.body.classList.add("busy");
+  try {
+    const r = await fetch(path, opt); const ct = r.headers.get("content-type")||"";
+    const d = ct.includes("json") ? await r.json() : await r.text();
+    if(!r.ok){
+      const msg = d && d.detail ? (typeof d.detail==="string" ? d.detail : "Please check the highlighted fields and try again.") : "Something went wrong. Please try again.";
+      toast(msg, "err"); return {error: msg};
+    }
+    return d;
+  } catch(e){
+    toast("Can't reach the QWELL server. Is it running?", "err"); return {error: "offline"};
+  } finally { document.body.classList.remove("busy"); }
 }
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
   document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on", x===b));
@@ -225,11 +240,23 @@ async function submitSignup(e){
     skills:fd.get("skills")||null, availability:fd.get("availability")||null, interests:fd.get("interests")||null,
     access_needs:fd.get("access_needs")||null, language:fd.get("language"), remote_only:!!fd.get("remote_only"),
     preferred_contact:fd.get("preferred_contact"), ok_to_contact_for:fd.getAll("ok")};
-  const r = await api("/entry/web/signup", body); if(!r.person_id) return;
-  show("#signupResult", `<b>Thanks, ${esc(body.first_name)}. We got your signup.</b> A person on the QWELL team will write back soon with a first task that fits your time.\n\n`+
+  const err=$("#signupErr"); err.style.display="none";
+  if(!body.email && !body.phone){ err.textContent="Add an email or a phone number so we can reply."; err.style.display="block"; err.scrollIntoView({behavior:"smooth",block:"center"}); return; }
+  const btn=f.querySelector("button[type=submit]"); btn.textContent="Sending…";
+  const r = await api("/entry/web/signup", body); btn.textContent="Send my signup";
+  if(!r.person_id){ err.textContent=r.error||"Something went wrong."; err.style.display="block"; return; }
+  toast("Confirmed. Signup received.", "ok");
+  f.classList.add("hidden");
+  const done=$("#signupDone"); done.classList.remove("hidden");
+  done.innerHTML = `<div class="tick">✓</div><h2>Confirmed. Thanks, ${esc(body.first_name)}!</h2>
+    <p>We got your signup. A person on the QWELL team will write back soon with a first task that fits your time.</p>
+    <p class="muted" style="max-width:640px;margin:16px auto;text-align:left;background:var(--surface);padding:12px;border-radius:12px;white-space:pre-wrap">`+
     (r.welcome?.drafted ? `<b>Agent, even off shift:</b> drafted a personal welcome with a first task, <b>${esc(r.welcome.task)}</b>, because it ${esc(r.welcome.why)}. Waiting in Ops for a person to approve.\n` : r.welcome ? `<b>Agent:</b> no welcome drafted. ${esc(r.welcome.reason)}\n` : "")+
-    `<span class="muted">Behind the scenes: signup #${r.signup_id} · person ${r.person_id}${r.merged_with_existing?" · <b>matched an existing person and merged</b>":""}${r.review_ids?.length?` · ${r.review_ids.length} item(s) sent to a person`:""}</span>`);
+    `Behind the scenes: signup #${r.signup_id}${r.merged_with_existing?" · <b>matched an existing person and merged</b>":""}${r.review_ids?.length?` · ${r.review_ids.length} item(s) sent to a person`:""}</p>
+    <button class="ghost" onclick="newSignup()">Sign up someone else</button>`;
+  window.scrollTo({top:0, behavior:"smooth"});
 }
+function newSignup(){ const f=$("#signupForm"); f.reset(); f.classList.remove("hidden"); $("#signupDone").classList.add("hidden"); }
 
 /* sms */
 function bubble(text, cls){ const d=document.createElement("div"); d.className="bubble "+cls; d.textContent=text; $("#thread").appendChild(d); $("#thread").scrollTop=1e6; }
@@ -257,6 +284,7 @@ async function sendSms(){
 async function sendGift(){
   const text=$("#giftText").value.trim(); if(!text) return toast("Paste a notice first.");
   const r = await api("/entry/gift-notice", {text}); if(!r.gift_id) return;
+  toast(r.duplicate_of ? `Duplicate flagged: same as gift #${r.duplicate_of}.` : "Confirmed. Gift recorded for approval.", r.duplicate_of ? "err" : "ok");
   const f=r.fields;
   show("#giftResult", (r.duplicate_of ? `<div class="alert"><b>Duplicate.</b> Same as gift #${r.duplicate_of}. Left out of totals and gets no thank-you.</div>\n` : "<b>Recorded. Waiting for approval.</b>\n") +
     `Date: ${esc(f.date)}\nDonor: ${esc(f.donor)}\nAmount: $${esc(f.amount)}\nPurpose: ${esc(f.purpose)||"—"}\nReference: ${esc(f.reference)}` +
@@ -285,9 +313,9 @@ async function loadOps(){
     <td>${chip(x.status)}${x.duplicate_of?` <span class="muted">of #${x.duplicate_of}</span>`:""}</td>
     <td>${x.status==="pending"?`<button class="pink" onclick="approveGift(${x.id})">Approve</button>`:esc(x.approved_by||"")}</td></tr>`).join("") || `<tr><td colspan="8" class="muted">No gifts yet.</td></tr>`;
 }
-function who(){ const w=$("#who").value.trim(); if(!w) toast("Add your name first."); return w; }
-async function resolve(id){ const w=who(); if(!w) return; await api(`/v1/review-queue/${id}/resolve`, {resolved_by:w}); loadOps(); }
-async function approveGift(id){ const w=who(); if(!w) return; await api(`/v1/gifts/${id}/approve`, {resolved_by:w}); loadOps(); }
+function who(){ const w=$("#who").value.trim(); if(!w){ toast("Add your name in the box at the top of Needs a person first.", "err"); $("#who").focus(); } return w; }
+async function resolve(id){ const w=who(); if(!w) return; const r=await api(`/v1/review-queue/${id}/resolve`, {resolved_by:w}); if(!r.error) toast("Confirmed. Marked done.", "ok"); loadOps(); }
+async function approveGift(id){ const w=who(); if(!w) return; const r=await api(`/v1/gifts/${id}/approve`, {resolved_by:w}); if(!r.error) toast("Confirmed. Gift approved.", "ok"); loadOps(); }
 function renderDigest(d){
   if(!d || !d.pipeline){ $("#digest").innerHTML = `<h2>Clayton's digest</h2><p class="muted">Start the mock API to see pipeline counts.</p>`; return; }
   const pc=d.pipeline, np=Object.entries(d.needs_person||{});
@@ -317,14 +345,14 @@ async function match(ref){
       <td><button class="pink" onclick="offer('${esc(ref)}','${esc(m.opp_id)}')">Draft offer</button></td></tr>`).join("") || `<tr><td colspan="4" class="muted">No open tasks.</td></tr>`}</tbody></table>`;
   c.scrollIntoView({behavior:"smooth"});
 }
-async function offer(ref, opp){ const r = await api(`/v1/people/${ref}/offer`, {opp_id:opp}); if(r.message_id){ toast("Draft ready for approval."); $("#matchCard").classList.add("hidden"); loadOps(); } }
+async function offer(ref, opp){ const r = await api(`/v1/people/${ref}/offer`, {opp_id:opp}); if(r.message_id){ toast("Draft ready for approval.", "ok"); $("#matchCard").classList.add("hidden"); loadOps(); } }
 async function approveMsg(id){ const w=who(); if(!w) return;
   const r = await api(`/v1/messages/${id}/approve`, {approved_by:w, body:$("#draft-"+id).value});
-  if(r.status) toast(r.status==="recorded" ? "Recorded in the outbox. Nothing was delivered." : "Suppressed: "+(r.reason||"preference")); loadOps(); }
+  if(r.status) toast(r.status==="recorded" ? "Confirmed. Recorded in the outbox (not delivered)." : "Suppressed: "+(r.reason||"preference"), r.status==="recorded"?"ok":"err"); loadOps(); }
 async function rejectMsg(id){ const w=who(); if(!w) return; await api(`/v1/messages/${id}/reject`, {approved_by:w}); loadOps(); }
 async function done(ref, opp){ const w=who(); if(!w) return;
   const r = await api(`/v1/people/${ref}/complete`, {opp_id:opp, recorded_by:w});
-  if(r.recorded) toast(r.drafted ? "Recorded. A thank-you with a next step is waiting for approval." : "Recorded. "+(r.reason||"")); loadOps(); }
+  if(r.recorded) toast(r.drafted ? "Confirmed. Thank-you with a next step drafted for approval." : "Recorded. "+(r.reason||""), "ok"); loadOps(); }
 async function runAuto(){
   const t0=performance.now(); const r = await api("/v1/automation/run-signups", {}); if(!r.processed) return;
   const f=r.flags||{};
@@ -335,7 +363,7 @@ async function runAuto(){
 • Sorted for a person: ${f.access_needs||0} access needs, ${f.route_to_cro||0} business lead for the CRO, ${f.needs_person||0} reply in Spanish`);
   loadOps();
 }
-async function resetAll(){ if(confirm("Clear all demo data?")){ await api("/v1/reset", {}); $("#thread").innerHTML=""; loadOps(); toast("Demo data cleared."); } }
+async function resetAll(){ if(confirm("Clear all demo data?")){ await api("/v1/reset", {}); $("#thread").innerHTML=""; loadOps(); toast("Demo data cleared.", "ok"); } }
 </script>
 </body>
 </html>
