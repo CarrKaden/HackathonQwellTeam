@@ -13,7 +13,7 @@
 ## 2. The demo judges see by 8:00
 
 - Starting point: a clean start (`POST /api/reset` on the gift log, a fresh `qwell_ops` database). Pack data: the minimum-demo notice and Alex's profile (`data/story/`).
-- Steps in the demo:
+- Steps in the demo (UI at http://127.0.0.1:8900, four tabs: Volunteer signup, Text QWELL, Gift notice, Ops dashboard):
   1. **Gift log** (http://127.0.0.1:8800): paste "Dec 10, 2026. Juniper Circle gave $250 for volunteer training. Gift reference DEMO-017." The page fills in date, donor, amount, purpose and reference, each highlighted in the source beside it.
   2. Enter the approver's name and approve. A thank-you draft in QWELL's voice keeps the stated purpose. Download the CSV.
   3. Paste the same notice again. It's flagged ("Same gift reference DEMO-017 as G-0001") and can't be approved. The export still totals $250, with one thank-you.

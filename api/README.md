@@ -22,6 +22,8 @@ python3 -m venv .venv && .venv/bin/pip install -r api/requirements.txt
 DATABASE_URL=postgresql:///qwell_ops .venv/bin/uvicorn main:app --app-dir api --port 8900
 ```
 
+UI: http://127.0.0.1:8900 (signup form, simulated SMS phone, gift notice, ops dashboard).
+
 Tables are created on start (`api/schema.sql`). Interactive docs: http://127.0.0.1:8900/docs
 
 ## What we collect from a volunteer

@@ -14,7 +14,10 @@ Run: DATABASE_URL=postgresql:///qwell_ops .venv/bin/uvicorn main:app --app-dir a
 from contextlib import asynccontextmanager
 from typing import List, Optional
 
+from pathlib import Path
+
 from fastapi import FastAPI, Form, HTTPException, Request, Response
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 import db
@@ -28,6 +31,56 @@ async def lifespan(app):
 
 
 app = FastAPI(title="QWELL Ops central API", version="0.1", lifespan=lifespan)
+
+
+STATIC = Path(__file__).parent / "static"
+
+
+@app.get("/", include_in_schema=False)
+def ui():
+    return FileResponse(STATIC / "index.html")
+
+
+@app.get("/logo", include_in_schema=False)
+def logo():
+    return FileResponse(Path(__file__).parent.parent / "brand" / "qwell-logo.png")
+
+
+@app.get("/v1/people")
+def people():
+    with db.conn() as c:
+        return c.execute("""
+          SELECT p.person_ref, p.first_name, p.last_name, p.pronouns, p.preferred_contact,
+                 (SELECT string_agg(value_raw, ', ') FROM contact_points WHERE person_id=p.id) AS contacts,
+                 (SELECT json_object_agg(purpose, status) FROM consents WHERE person_id=p.id) AS consents,
+                 (SELECT minutes_per_week FROM signups WHERE person_id=p.id ORDER BY id DESC LIMIT 1) AS minutes_per_week,
+                 (SELECT skills FROM signups WHERE person_id=p.id AND skills IS NOT NULL ORDER BY id DESC LIMIT 1) AS skills,
+                 (SELECT count(*) FROM inbound_events WHERE person_id=p.id) AS events
+          FROM people p ORDER BY p.id DESC""").fetchall()
+
+
+class Approver(BaseModel):
+    resolved_by: str
+
+
+@app.post("/v1/gifts/{gid}/approve")
+def approve_gift(gid: int, r: Approver):
+    with db.conn() as c:
+        g = c.execute("SELECT * FROM gifts WHERE id=%s", (gid,)).fetchone()
+        if not g:
+            raise HTTPException(404, "No such gift")
+        if g["status"] != "pending":
+            raise HTTPException(409, f"Gift is {g['status']}; only pending gifts can be approved.")
+        c.execute("UPDATE gifts SET status='approved', approved_by=%s WHERE id=%s", (r.resolved_by, gid))
+        db.audit(c, r.resolved_by, "gift_approved", gift_id=gid)
+        return {"ok": True}
+
+
+@app.post("/v1/reset", include_in_schema=False)
+def reset():
+    with db.conn() as c:
+        c.execute("TRUNCATE audit_log, review_queue, messages, gifts, inbound_events, signups, consents, contact_points, people RESTART IDENTITY CASCADE")
+    return {"ok": True}
 
 
 @app.get("/health")
