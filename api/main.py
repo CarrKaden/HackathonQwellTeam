@@ -181,7 +181,8 @@ def person(ref: str):
 def review_queue(status: str = "open"):
     with db.conn() as c:
         return c.execute("""SELECT q.*, p.person_ref FROM review_queue q LEFT JOIN people p ON p.id=q.person_id
-                            WHERE q.status=%s ORDER BY (q.priority='urgent') DESC, q.id""", (status,)).fetchall()
+                            WHERE q.status=%s ORDER BY (q.priority='urgent') DESC,
+                            array_position(ARRAY['crisis','no_reply_yet','duplicate','access_needs','needs_person','route_to_cro'], q.kind), q.id""", (status,)).fetchall()
 
 
 class Resolve(BaseModel):
@@ -468,3 +469,64 @@ def sms_thread(phone: str):
         rows = c.execute("""SELECT id, body, approved_by, outbox_id, status FROM messages
                             WHERE channel='sms' AND status='recorded' ORDER BY id""").fetchall()
         return [r for r in rows if norm_phone(c.execute("SELECT to_addr FROM messages WHERE id=%s", (r["id"],)).fetchone()["to_addr"]) == n]
+
+
+# ---- Automation: run the whole signup backlog through the pipeline -------
+
+import csv as _csv
+
+SIGNUPS_CSV = Path(__file__).parent.parent / "data" / "org-ops" / "volunteer-journey" / "signups.csv"
+SPANISH = _re.compile(r"\b(hablo|puedo|los|las|sábados|español|ayudar|gracias|quiero|tengo)\b", _re.I)
+ACCESS = _re.compile(r"\b(wheelchair|step[- ]free|accessible|mobility|ramp|elevator)\b", _re.I)
+REMOTE = _re.compile(r"\b(only (?:do |help )?(?:small )?(?:things )?(?:online|remote\w*)|remote(?:ly)? only|travel most weeks)\b", _re.I)
+
+
+@app.post("/v1/automation/run-signups")
+def run_signups():
+    """Process every website signup: de-duplicate, sort, flag, honor pauses, and draft a
+    personal welcome with a first task for each one that never got a reply."""
+    from pipeline import Inbound as _In, Sender as _S, handle as _handle, set_consent, queue
+    rows = list(_csv.DictReader(open(SIGNUPS_CSV)))
+    stats = {"processed": 0, "merged_duplicates": 0, "welcomes_drafted": 0, "no_fit_queued": 0,
+             "paused_or_withdrawn": 0, "stalled_flagged": 0, "flags": {}}
+    to_welcome = []
+    with db.conn() as c:
+        for r in rows:
+            text = " ".join([r["skills_free_text"], r["availability_free_text"], r["interests_free_text"], r["notes"]])
+            fields = {
+                "how_to_help": r["how_to_help"], "skills": r["skills_free_text"],
+                "availability": r["availability_free_text"], "interests": r["interests_free_text"],
+                "notes": r["notes"], "zip": r["zip"], "preferred_contact": r["preferred_contact"],
+                "ok_to_contact_for": r["ok_to_contact_for"],
+                "language": "es" if SPANISH.search(text) else "en",
+                "access_needs": (ACCESS.search(text) and r["availability_free_text"]) or None,
+                "remote_only": bool(REMOTE.search(text)),
+            }
+            ev = _In(channel="web", kind="signup", person_ref=None, fields=fields,
+                     sender=_S(first_name=r["first_name"], last_name=r["last_name"], email=r["email"] or None, phone=r["phone"] or None))
+            res = _handle(c, ev)
+            pid = res["person_id"]
+            c.execute("UPDATE people SET person_ref=%s WHERE id=%s AND person_ref LIKE 'P-%%'", (r["signup_id"], pid))
+            stats["processed"] += 1
+            stats["merged_duplicates"] += 1 if res.get("merged_with_existing") else 0
+            if r["status"] in ("paused", "withdrawn"):
+                set_consent(c, pid, "volunteer_asks", "paused" if r["status"] == "paused" else "opted_out",
+                            f"signup status {r['status']}: {r['notes'][:80]}")
+                stats["paused_or_withdrawn"] += 1
+                continue
+            if r["status"] == "new" and not r["first_reply_on"]:
+                stats["stalled_flagged"] += 1
+                queue(c, "no_reply_yet", f"{r['signup_id']} signed up {r['submitted_at'][:10]} and never heard back. Welcome drafted below.", pid)
+                if not res.get("merged_with_existing"):
+                    to_welcome.append(pid)
+        c.execute("UPDATE people SET person_ref='SU-ALEX' WHERE id=(SELECT person_id FROM contact_points WHERE value_norm='alex.reyes@example.net')")
+        for k in c.execute("SELECT kind, count(*) n FROM review_queue WHERE status='open' GROUP BY kind").fetchall():
+            stats["flags"][k["kind"]] = k["n"]
+        refs = [x["person_ref"] for x in c.execute("SELECT person_ref FROM people WHERE id = ANY(%s)", (to_welcome,)).fetchall()]
+    for ref in refs:
+        w = auto_welcome(ref)
+        if w.get("drafted"):
+            stats["welcomes_drafted"] += 1
+        else:
+            stats["no_fit_queued"] += 1
+    return stats

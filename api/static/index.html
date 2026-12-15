@@ -154,6 +154,14 @@
 
 <!-- OPS -->
 <section id="tab-ops" class="hidden">
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div><h2 style="margin:0">Automation: clear the signup backlog</h2>
+      <p class="muted" style="margin:4px 0 0">Runs all 70 website signups through the pipeline: merges duplicates, sorts what needs a person, honors pauses, and drafts a personal welcome with a fitting first task for everyone who never heard back.</p></div>
+      <button class="pink" onclick="runAuto()">Run automation</button>
+    </div>
+    <div id="autoResult" class="result"></div>
+  </div>
   <div class="card" id="digest"></div>
   <div class="stats" id="stats"></div>
   <div class="card">
@@ -285,7 +293,7 @@ function renderDigest(d){
   const pc=d.pipeline, np=Object.entries(d.needs_person||{});
   $("#digest").innerHTML = `<h2>Clayton's digest <span class="muted" style="font-size:14px;font-weight:600">as of ${esc(d.as_of)} (scenario clock)</span></h2>
    <p><b>Volunteer pipeline:</b> ${pc.active} active, ${pc.inactive} inactive, ${pc.never_activated} never activated, ${pc.paused} paused, ${pc.withdrawn} withdrawn. <span class="muted">(matches GET /org/activation)</span></p>
-   <p><b>This week here:</b> ${d.messages_recorded} message(s) approved and recorded, ${d.messages_suppressed} suppressed by preferences, ${d.drafts_waiting} draft(s) waiting, ${d.signups_without_reply} signup(s) with no reply yet. Gifts approved: ${d.gifts_approved.count} totalling $${Number(d.gifts_approved.total).toLocaleString()}.</p>
+   <p><b>This week here:</b> ${d.messages_recorded} message(s) approved and recorded, ${d.messages_suppressed} suppressed by preferences, ${d.drafts_waiting} draft(s) waiting, ${d.signups_without_reply} signup(s) without an approved reply here yet. Gifts approved: ${d.gifts_approved.count} totalling $${Number(d.gifts_approved.total).toLocaleString()}.</p>
    <p><b>Needs you:</b> ${d.urgent ? `<span class="chip urgent">${d.urgent} urgent</span> ` : ""}${np.length ? np.map(([k,n])=>`${n} ${esc(k.replace(/_/g," "))}`).join(", ") : "nothing right now."}</p>
    <p><b>Next action:</b> ${d.urgent ? "Handle the urgent item first: a person responds, never the system." : d.drafts_waiting ? "Review the waiting drafts." : d.signups_without_reply ? "Match a first task for each signup without a reply." : "All caught up."}</p>`;
 }
@@ -317,6 +325,16 @@ async function rejectMsg(id){ const w=who(); if(!w) return; await api(`/v1/messa
 async function done(ref, opp){ const w=who(); if(!w) return;
   const r = await api(`/v1/people/${ref}/complete`, {opp_id:opp, recorded_by:w});
   if(r.recorded) toast(r.drafted ? "Recorded. A thank-you with a next step is waiting for approval." : "Recorded. "+(r.reason||"")); loadOps(); }
+async function runAuto(){
+  const t0=performance.now(); const r = await api("/v1/automation/run-signups", {}); if(!r.processed) return;
+  const f=r.flags||{};
+  show("#autoResult", `<b>Processed ${r.processed} signups in ${((performance.now()-t0)/1000).toFixed(1)}s.</b>
+• ${r.stalled_flagged} people had never heard back → <b>${r.welcomes_drafted} personal welcomes drafted</b> with a fitting first task${r.no_fit_queued?`, ${r.no_fit_queued} left for a person (no task fits yet)`:""}
+• ${r.merged_duplicates} duplicate person merged (same email, different capitals)
+• ${r.paused_or_withdrawn} paused or withdrawn: no asks drafted
+• Sorted for a person: ${f.access_needs||0} access needs, ${f.route_to_cro||0} business lead for the CRO, ${f.needs_person||0} reply in Spanish`);
+  loadOps();
+}
 async function resetAll(){ if(confirm("Clear all demo data?")){ await api("/v1/reset", {}); $("#thread").innerHTML=""; loadOps(); toast("Demo data cleared."); } }
 </script>
 </body>

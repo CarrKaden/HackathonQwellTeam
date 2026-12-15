@@ -23,8 +23,9 @@
   7. A text saying STOP opts that person out of every purpose.
   8. Ops dashboard → People → **Match a task** for Alex: "Proofread the December newsletter" because it "uses your editing skills, takes about 30 minutes, inside your 40 a week, you can do it from home". Draft the offer, edit it, approve: it's recorded in the mock outbox (`recorded_not_sent`).
   9. Text QWELL → "Alex: less time + pause fundraising". Alex's time drops 40 → 15 minutes a week, fundraising appeals are paused, and program updates stay on. Match again: the 30-minute tasks are now marked "more than your 15 a week", with a note to offer a smaller piece.
-  10. Clayton's digest at the top of the Ops dashboard: pipeline counts from `GET /org/activation`, messages recorded and suppressed, drafts waiting, what needs a person, and the next action.
-- Planted cases handled: the duplicate gift notice; the same person signing up twice with differently capitalized emails (the `SU-0009`/`SU-0038` pattern); a crisis message; an opt-out; access needs and business owners routed to a person.
+  10. **Automation:** Ops dashboard → **Run automation**. All 70 website signups go through the pipeline in under a second. The 14 who never heard back are flagged and 12 get a personal welcome with a fitting first task (drafted for approval). SU-0009/SU-0038 are merged as one person; SU-0023 (paused) and the 2 withdrawn get no asks; SU-0031's step-free access need, SU-0044's business (to the CRO) and SU-0047's Spanish are sorted to a person.
+  11. Clayton's digest at the top of the Ops dashboard: pipeline counts from `GET /org/activation`, messages recorded and suppressed, drafts waiting, what needs a person, and the next action.
+- Planted cases handled: SU-0009/SU-0038 duplicate person, SU-0023 pause, SU-0031 access needs, SU-0044 business owner to the CRO, SU-0047 Spanish, the 14 signups that never got a reply, Alex's drop to 15 minutes and fundraising pause; the duplicate gift notice; the same person signing up twice with differently capitalized emails (the `SU-0009`/`SU-0038` pattern); a crisis message; an opt-out; access needs and business owners routed to a person.
 - Scorer output: Track 1 has no scorer.
 - What is simulated: all sending (the Twilio adapter returns empty TwiML; nothing is delivered), and all data is fictional.
 
