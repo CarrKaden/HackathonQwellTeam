@@ -3,6 +3,7 @@
 **Live demo (event Wi-Fi only): http://10.96.161.215:8900**
 Tabs: [Volunteer signup](http://10.96.161.215:8900/#signup) · [Text QWELL](http://10.96.161.215:8900/#sms) · [Gift notice](http://10.96.161.215:8900/#gift) · [Ops dashboard](http://10.96.161.215:8900/#ops)
 
+Discord: https://discord.gg/dDFWuqBM
 > **How might we give everyone who offers to help a personal welcome, a first task that fits and a reason to come back, even when the operations lead is off shift?**
 
 **The goal: unblock QWELL's volunteer pipeline.** Today 65 of 84 people who offered to help have never contributed, 14 website signups never got a reply, and a first task took a median of 11 days.
