@@ -1,4 +1,20 @@
-# QWELL Ops — HackathonQwellTeam (Track 1: Modern Organization Operations)
+# Porchlight, by QWELL
+
+### *We leave the light on for everyone who offers to help.*
+
+Track 1: Modern Organization Operations · HackathonTeamQwell
+
+**Porchlight is an always-on welcome desk for volunteer-run organizations.** Small nonprofits lose generous people at the front door: someone offers to help, nobody's on shift, and the moment passes. Porchlight keeps the light on. Every offer gets a **welcome** by name, a first task that **fits**, and a reason to **return**. The agent drafts, and a person approves. QWELL is the first organization to use it; any food bank, mutual-aid group or community center with too few staff and too many willing people could be next.
+
+| Promise | In the app |
+| --- | --- |
+| **Welcome** | *Front door* (web signup) and *Text us* (SMS): every offer lands in one place and gets a personal welcome drafted on the spot. |
+| **Fit** | A first task matched to skills, minutes per week and access needs, with the reason it fits. |
+| **Return** | When a task is done: a thank-you for exactly that task and a next step sized to the time they have now. |
+| **Light the porch** | One click clears the whole signup backlog: duplicates merged, pauses honored, people who need a person sorted to the *Ops desk*. |
+| **The porch report** | Clayton's digest: who's active, who's waiting, what's urgent, the next action. |
+| **Gift log** | Gift notices become checked finance records with one thank-you; repeats never double-count. |
+
 
 **Live demo (event Wi-Fi only): http://10.96.161.215:8900**
 Tabs: [Volunteer signup](http://10.96.161.215:8900/#signup) · [Text QWELL](http://10.96.161.215:8900/#sms) · [Gift notice](http://10.96.161.215:8900/#gift) · [Ops dashboard](http://10.96.161.215:8900/#ops)

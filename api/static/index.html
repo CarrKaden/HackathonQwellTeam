@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>QWELL Ops</title>
+<title>Porchlight by QWELL</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -68,12 +68,13 @@
 </style>
 </head>
 <body>
-<header><img src="/logo" alt="QWELL" onerror="this.remove()"><h1>QWELL Ops</h1></header>
+<header><img src="/logo" alt="QWELL" onerror="this.remove()"><div><h1>Porchlight <span style="font-size:16px;font-weight:600;color:var(--muted)">by QWELL</span></h1>
+<div class="muted" style="font-size:15px;margin-top:-2px">We leave the light on for everyone who offers to help.</div></div></header>
 <nav>
-  <button data-tab="signup" class="on">Volunteer signup</button>
-  <button data-tab="sms">Text QWELL</button>
-  <button data-tab="gift">Gift notice</button>
-  <button data-tab="ops">Ops dashboard</button>
+  <button data-tab="signup" class="on">Front door</button>
+  <button data-tab="sms">Text us</button>
+  <button data-tab="gift">Gift log</button>
+  <button data-tab="ops">Ops desk</button>
 </nav>
 <main>
 
@@ -163,9 +164,9 @@
 <section id="tab-ops" class="hidden">
   <div class="card">
     <div class="row" style="justify-content:space-between">
-      <div><h2 style="margin:0">Automation: clear the signup backlog</h2>
+      <div><h2 style="margin:0">Light the porch: clear the signup backlog</h2>
       <p class="muted" style="margin:4px 0 0">Runs all 70 website signups through the pipeline: merges duplicates, sorts what needs a person, honors pauses, and drafts a personal welcome with a fitting first task for everyone who never heard back.</p></div>
-      <button class="pink" onclick="runAuto()">Run automation</button>
+      <button class="pink" onclick="runAuto()">Light the porch</button>
     </div>
     <div id="autoResult" class="result"></div>
   </div>
@@ -251,7 +252,7 @@ async function submitSignup(e){
   done.innerHTML = `<div class="tick">✓</div><h2>Confirmed. Thanks, ${esc(body.first_name)}!</h2>
     <p>We got your signup. A person on the QWELL team will write back soon with a first task that fits your time.</p>
     <p class="muted" style="max-width:640px;margin:16px auto;text-align:left;background:var(--surface);padding:12px;border-radius:12px;white-space:pre-wrap">`+
-    (r.welcome?.drafted ? `<b>Agent, even off shift:</b> drafted a personal welcome with a first task, <b>${esc(r.welcome.task)}</b>, because it ${esc(r.welcome.why)}. Waiting in Ops for a person to approve.\n` : r.welcome ? `<b>Agent:</b> no welcome drafted. ${esc(r.welcome.reason)}\n` : "")+
+    (r.welcome?.drafted ? `<b>Porchlight, even off shift:</b> drafted a personal welcome with a first task, <b>${esc(r.welcome.task)}</b>, because it ${esc(r.welcome.why)}. Waiting in Ops for a person to approve.\n` : r.welcome ? `<b>Agent:</b> no welcome drafted. ${esc(r.welcome.reason)}\n` : "")+
     `Behind the scenes: signup #${r.signup_id}${r.merged_with_existing?" · <b>matched an existing person and merged</b>":""}${r.review_ids?.length?` · ${r.review_ids.length} item(s) sent to a person`:""}</p>
     <button class="ghost" onclick="newSignup()">Sign up someone else</button>`;
   window.scrollTo({top:0, behavior:"smooth"});
@@ -317,9 +318,9 @@ function who(){ const w=$("#who").value.trim(); if(!w){ toast("Add your name in 
 async function resolve(id){ const w=who(); if(!w) return; const r=await api(`/v1/review-queue/${id}/resolve`, {resolved_by:w}); if(!r.error) toast("Confirmed. Marked done.", "ok"); loadOps(); }
 async function approveGift(id){ const w=who(); if(!w) return; const r=await api(`/v1/gifts/${id}/approve`, {resolved_by:w}); if(!r.error) toast("Confirmed. Gift approved.", "ok"); loadOps(); }
 function renderDigest(d){
-  if(!d || !d.pipeline){ $("#digest").innerHTML = `<h2>Clayton's digest</h2><p class="muted">Start the mock API to see pipeline counts.</p>`; return; }
+  if(!d || !d.pipeline){ $("#digest").innerHTML = `<h2>The porch report for Clayton</h2><p class="muted">Start the mock API to see pipeline counts.</p>`; return; }
   const pc=d.pipeline, np=Object.entries(d.needs_person||{});
-  $("#digest").innerHTML = `<h2>Clayton's digest <span class="muted" style="font-size:14px;font-weight:600">as of ${esc(d.as_of)} (scenario clock)</span></h2>
+  $("#digest").innerHTML = `<h2>The porch report for Clayton <span class="muted" style="font-size:14px;font-weight:600">as of ${esc(d.as_of)} (scenario clock)</span></h2>
    <p><b>Volunteer pipeline:</b> ${pc.active} active, ${pc.inactive} inactive, ${pc.never_activated} never activated, ${pc.paused} paused, ${pc.withdrawn} withdrawn. <span class="muted">(matches GET /org/activation)</span></p>
    <p><b>This week here:</b> ${d.messages_recorded} message(s) approved and recorded, ${d.messages_suppressed} suppressed by preferences, ${d.drafts_waiting} draft(s) waiting, ${d.signups_without_reply} signup(s) without an approved reply here yet. Gifts approved: ${d.gifts_approved.count} totalling $${Number(d.gifts_approved.total).toLocaleString()}.</p>
    <p><b>Needs you:</b> ${d.urgent ? `<span class="chip urgent">${d.urgent} urgent</span> ` : ""}${np.length ? np.map(([k,n])=>`${n} ${esc(k.replace(/_/g," "))}`).join(", ") : "nothing right now."}</p>
