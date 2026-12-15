@@ -3,63 +3,90 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>QWELL gift notice demo</title>
+<title>QWELL gift notices: check, approve, thank</title>
 <style>
   :root { --ink:#24212B; --muted:rgba(36,33,43,.72); --pink:#E44B7E; --surface:#F5F1EC; --track:#E6E0D9; }
   * { box-sizing: border-box; }
-  body { margin:0; font:500 16px/24px "Plus Jakarta Sans", system-ui, "Segoe UI", Arial, sans-serif; color:var(--ink); background:var(--surface); }
-  main { max-width:960px; margin:0 auto; padding:24px 16px 48px; }
-  h1 { font-size:28px; line-height:36px; font-weight:800; margin:0 0 4px; }
-  h2 { font-size:20px; line-height:28px; font-weight:800; margin:0 0 12px; }
-  .label { display:inline-block; background:var(--ink); color:#fff; font-size:14px; font-weight:600; padding:4px 12px; border-radius:999px; margin-bottom:16px; }
-  .card { background:#fff; border:1px solid var(--track); border-radius:16px; padding:20px; margin-bottom:16px; }
+  body { margin:0; font:500 15px/22px "Plus Jakarta Sans", system-ui, "Segoe UI", Arial, sans-serif; color:var(--ink); background:var(--surface); }
+  main { max-width:1100px; margin:0 auto; padding:20px 16px 48px; }
+  h1 { font-size:26px; line-height:34px; font-weight:800; margin:0 0 4px; }
+  h2 { font-size:18px; line-height:26px; font-weight:800; margin:0 0 10px; }
+  .label { display:inline-block; background:var(--ink); color:#fff; font-size:13px; font-weight:600; padding:3px 12px; border-radius:999px; margin-bottom:14px; }
+  .card { background:#fff; border:1px solid var(--track); border-radius:16px; padding:18px; margin-bottom:16px; }
   textarea, input { width:100%; font:inherit; color:var(--ink); background:var(--surface); border:1px solid var(--track); border-radius:8px; padding:8px 12px; }
-  textarea { min-height:84px; resize:vertical; }
-  button { font:700 16px/20px inherit; font-family:inherit; border:0; border-radius:999px; padding:10px 20px; cursor:pointer; background:var(--ink); color:#fff; }
+  textarea { min-height:70px; resize:vertical; }
+  button { font:700 15px/20px inherit; font-family:inherit; border:0; border-radius:999px; padding:9px 18px; cursor:pointer; background:var(--ink); color:#fff; }
   button.primary { background:var(--pink); color:var(--ink); }
   button.quiet { background:var(--track); color:var(--ink); }
   button:disabled { opacity:.45; cursor:not-allowed; }
-  button:focus-visible, input:focus-visible, textarea:focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible, .qcard:focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
   .actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
   .cols { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
   @media (max-width:760px) { .cols { grid-template-columns:1fr; } }
-  .field { margin-bottom:12px; }
-  .field label { display:block; font-size:14px; font-weight:600; margin-bottom:4px; }
-  .check { color:#8a1f12; font-size:14px; font-weight:700; margin-top:4px; }
+  .field { margin-bottom:10px; }
+  .field label { display:block; font-size:13px; font-weight:600; margin-bottom:3px; }
+  .check { color:#8a1f12; font-size:13px; font-weight:700; margin-top:3px; }
   .source { background:var(--surface); border-radius:12px; padding:12px; white-space:pre-wrap; word-break:break-word; }
   mark { background:#FFDC94; color:var(--ink); border-bottom:2px solid var(--pink); border-radius:4px; padding:0 2px; }
   mark::after { content:" [" attr(data-field) "]"; font-size:11px; font-weight:700; color:var(--muted); }
-  .banner { border-radius:12px; padding:12px 16px; margin-bottom:16px; font-weight:700; }
+  .banner { border-radius:12px; padding:10px 14px; margin-bottom:14px; font-weight:700; }
   .banner.dup { background:#FFD6B6; border:2px solid var(--ink); }
   .banner.err { background:#FABFC5; border:2px solid var(--ink); }
   .banner.ok { background:#D1C4EB; border:2px solid var(--ink); }
-  .gift { border-top:1px solid var(--track); padding-top:12px; margin-top:12px; }
-  .gift textarea { min-height:150px; }
-  .total { font-size:32px; line-height:40px; font-weight:800; }
-  .muted { color:var(--muted); font-size:14px; }
+  .total { font-size:30px; line-height:38px; font-weight:800; }
+  .muted { color:var(--muted); font-size:13px; }
   .hidden { display:none; }
+  .stats { display:flex; gap:24px; flex-wrap:wrap; align-items:flex-end; }
+  .board { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:12px; }
+  @media (max-width:900px) { .board { grid-template-columns:repeat(2, minmax(0,1fr)); } }
+  .col { background:var(--surface); border:1px solid var(--track); border-radius:12px; padding:10px; min-height:120px; }
+  .col h3 { margin:0 0 8px; font-size:14px; display:flex; justify-content:space-between; }
+  .col .n { background:var(--ink); color:#fff; border-radius:999px; padding:0 8px; font-size:12px; }
+  .col.dupcol { background:#FFF1E4; }
+  .qcard { background:#fff; border:1px solid var(--track); border-radius:10px; padding:8px 10px; margin-bottom:8px; cursor:pointer; }
+  .qcard.sel { border:2px solid var(--pink); }
+  .qcard b { display:block; }
+  .qcard .why { color:#8a4a12; font-size:12px; margin-top:3px; }
+  .box { border-radius:10px; padding:10px 12px; margin:10px 0; font-size:14px; }
+  .box.good { background:#E4F3E8; border:1px solid #9CCBA8; }
+  .box.warn { background:#FFE9D6; border:1px solid #E3A56E; }
+  .flow { color:var(--muted); font-size:13px; margin:0 0 12px; }
 </style>
 </head>
 <body>
 <main>
-  <h1>Gift notice to thank-you</h1>
+  <h1>Gift notices: check, approve, thank</h1>
   <div class="label">Fictional demonstration data. Nothing is sent.</div>
+  <p class="flow">Someone pastes a notice, it waits in the queue for a person to check, a duplicate check runs when it arrives and again when it's approved, and only an approved gift counts toward the total and gets a thank-you draft.</p>
 
   <div id="banner" role="status" aria-live="polite"></div>
 
   <section class="card">
-    <h2>1. Paste a gift notice</h2>
-    <label for="notice" class="muted">Gift notice text</label>
+    <h2>1. A notice arrives</h2>
+    <label for="notice" class="muted">Paste a gift notice</label>
     <textarea id="notice" placeholder="Paste a gift notice here"></textarea>
     <div class="actions">
-      <button id="extract" class="primary">Extract</button>
+      <button id="add" class="primary">Add to queue</button>
       <button id="example" class="quiet">Load example</button>
     </div>
   </section>
 
-  <section class="card hidden" id="review">
-    <h2>2. Check the row</h2>
-    <p class="muted">Edit anything that looks wrong. Highlighted pieces show where each value came from.</p>
+  <section class="card">
+    <div class="stats">
+      <div><div class="muted">Approved total</div><div class="total" id="total">$0</div></div>
+      <div><div class="muted">Waiting for a check</div><div class="total" id="waiting">0</div></div>
+      <div><div class="muted">Held as possible duplicates</div><div class="total" id="held">0</div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>2. The queue. Click a notice to check it.</h2>
+    <div class="board" id="board"></div>
+  </section>
+
+  <section class="card hidden" id="detail">
+    <h2 id="detailTitle">3. Check the notice</h2>
+    <div id="dupbox"></div>
     <div class="cols">
       <div id="fields"></div>
       <div>
@@ -67,16 +94,14 @@
         <div class="source" id="source"></div>
       </div>
     </div>
-    <div class="actions"><button id="approve" class="primary">Approve</button></div>
+    <div id="thanks"></div>
+    <div class="actions" id="detailActions"></div>
   </section>
 
   <section class="card">
-    <h2>3. Approved gifts</h2>
-    <div class="muted">Running total</div>
-    <div class="total" id="total">$0</div>
-    <div id="list"><p class="muted">No approved gifts yet.</p></div>
+    <h2>4. Export</h2>
     <div class="actions">
-      <button id="export" disabled>Export CSV</button>
+      <button id="export" disabled>Export approved gifts as CSV</button>
       <button id="reset" class="quiet">Reset demo</button>
     </div>
   </section>
@@ -87,14 +112,18 @@
 (function () {
   var L = window.QwellGift;
   var state = L.createState();
-  var current = null; // { text, result }
+  var selected = null;
   var NAMES = { date:'Date (yyyy-mm-dd)', donor:'Donor label', amount:'Amount (number)', purpose:'Stated purpose', reference:'Source reference' };
+  var COLS = [
+    ['needs_check', 'Needs a check', ''],
+    ['possible_duplicate', 'Possible duplicate', 'dupcol'],
+    ['approved', 'Approved', ''],
+    ['rejected', 'Rejected', '']
+  ];
   var $ = function (id) { return document.getElementById(id); };
-
-  function banner(kind, msg) {
-    $('banner').innerHTML = msg ? '<div class="banner ' + kind + '">' + msg + '</div>' : '';
-  }
   function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function banner(kind, msg) { $('banner').innerHTML = msg ? '<div class="banner ' + kind + '">' + msg + '</div>' : ''; }
+  function cards() { return state.cards || []; }
 
   function readValues() {
     var v = {};
@@ -104,83 +133,135 @@
     });
     return v;
   }
-
   function updateChecks() {
     L.FIELDS.forEach(function (f) {
-      var val = $('f_' + f).value.trim();
+      var el = $('f_' + f); if (!el) return;
+      var val = el.value.trim();
       var bad = val === '' || (f === 'amount' && (isNaN(Number(val)) || Number(val) <= 0));
       $('c_' + f).textContent = bad ? 'Needs a person to check' : '';
     });
   }
 
-  function renderRow(result, text) {
-    var html = '';
+  function render() {
+    $('total').textContent = L.money(L.total(state));
+    $('waiting').textContent = cards().filter(function (c) { return c.stage === 'needs_check'; }).length;
+    $('held').textContent = cards().filter(function (c) { return c.stage === 'possible_duplicate'; }).length;
+    $('export').disabled = state.rows.length === 0;
+
+    var h = '';
+    COLS.forEach(function (col) {
+      var list = cards().filter(function (c) { return c.stage === col[0]; });
+      h += '<div class="col ' + col[2] + '"><h3>' + col[1] + ' <span class="n">' + list.length + '</span></h3>';
+      if (!list.length) h += '<div class="muted">Nothing here</div>';
+      list.forEach(function (c) {
+        var v = c.values;
+        h += '<div class="qcard' + (c.id === selected ? ' sel' : '') + '" tabindex="0" role="button" data-id="' + c.id + '">' +
+          '<b>#' + c.id + ' ' + esc(v.donor || 'Donor not found') + '</b>' +
+          '<span class="muted">' + (v.amount !== '' ? esc(L.money(v.amount)) : 'Amount not found') + ' | ' + esc(v.date || 'no date') + ' | ' + esc(v.reference || 'no ref') + '</span>' +
+          (c.stage === 'possible_duplicate' && c.dup ? '<div class="why">' + esc(c.dup.why) + '</div>' : '') +
+          (c.stage === 'rejected' && c.note ? '<div class="why">' + esc(c.note) + '</div>' : '') + '</div>';
+      });
+      h += '</div>';
+    });
+    $('board').innerHTML = h;
+    Array.prototype.forEach.call($('board').querySelectorAll('.qcard'), function (el) {
+      var open = function () { selected = +el.dataset.id; banner('', ''); render(); };
+      el.addEventListener('click', open);
+      el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+    });
+    renderDetail();
+  }
+
+  function renderDetail() {
+    var c = selected && L.getCard(state, selected);
+    if (!c) { $('detail').classList.add('hidden'); return; }
+    $('detail').classList.remove('hidden');
+    var open = c.stage === 'needs_check' || c.stage === 'possible_duplicate';
+    $('detailTitle').textContent = '3. Check notice #' + c.id;
+
+    var fh = '';
     L.FIELDS.forEach(function (f) {
-      var val = result.values[f];
-      html += '<div class="field"><label for="f_' + f + '">' + NAMES[f] + '</label>' +
-        '<input id="f_' + f + '" value="' + esc(val) + '"' + (f === 'amount' ? ' inputmode="decimal"' : '') + '>' +
+      fh += '<div class="field"><label for="f_' + f + '">' + NAMES[f] + '</label>' +
+        '<input id="f_' + f + '" value="' + esc(c.values[f]) + '"' + (open ? '' : ' disabled') + (f === 'amount' ? ' inputmode="decimal"' : '') + '>' +
         '<div class="check" id="c_' + f + '"></div></div>';
     });
-    $('fields').innerHTML = html;
-    $('source').innerHTML = L.highlight(text, result.spans);
-    $('review').classList.remove('hidden');
-    L.FIELDS.forEach(function (f) { $('f_' + f).addEventListener('input', updateChecks); });
-    updateChecks();
-  }
-
-  function renderList() {
-    $('total').textContent = L.money(L.total(state));
-    $('export').disabled = state.rows.length === 0;
-    if (!state.rows.length) { $('list').innerHTML = '<p class="muted">No approved gifts yet.</p>'; return; }
-    var h = '';
-    state.rows.forEach(function (r, i) {
-      h += '<div class="gift"><strong>' + esc(r.donor) + '</strong> gave ' + L.money(r.amount) + ' on ' + esc(r.date) +
-        ' for ' + esc(r.purpose) + '. <span class="muted">Ref ' + esc(r.reference) + ' | ' + esc(r.status) + '</span>' +
-        '<div class="field"><label for="ty' + i + '">Thank-you draft (editable, one per gift)</label>' +
-        '<textarea id="ty' + i + '" data-i="' + i + '">' + esc(r.thankYou) + '</textarea></div></div>';
-    });
-    $('list').innerHTML = h;
-    Array.prototype.forEach.call($('list').querySelectorAll('textarea'), function (t) {
-      t.addEventListener('input', function () { state.rows[+t.dataset.i].thankYou = t.value; });
-    });
-  }
-
-  function checkDuplicateNow(values) {
-    var dup = L.findDuplicate(state, values.reference);
-    if (dup) {
-      banner('dup', 'Possible duplicate. Source reference ' + esc(dup.reference) + ' was already approved earlier (' +
-        esc(dup.donor) + ', ' + L.money(dup.amount) + '). Nothing was added, no second thank-you was drafted, and the total is unchanged. A person can review it.');
-      return true;
+    $('fields').innerHTML = fh;
+    $('source').innerHTML = L.highlight(c.text, c.spans);
+    if (open) {
+      L.FIELDS.forEach(function (f) { $('f_' + f).addEventListener('input', updateChecks); });
+      updateChecks();
     }
-    return false;
+
+    var box = '';
+    if (open) {
+      if (c.dup) {
+        box = '<div class="box warn"><b>Duplicate check: ' + (c.dup.level === 'exact' ? 'this is already here.' : 'possible duplicate.') + '</b><br>' +
+          esc(c.dup.why) + ' It matches ' + esc(c.dup.against) + ': ' + esc(c.dup.match.donor) + ', ' + esc(L.money(c.dup.match.amount)) +
+          ', ' + esc(c.dup.match.date) + ', ref ' + esc(c.dup.match.reference || 'none') + '.' +
+          (c.dup.level === 'exact' ? ' It can only be rejected.' : ' Reject it, or say it is a different gift.') + '</div>';
+      } else {
+        box = '<div class="box good"><b>Duplicate check: no match.</b> No approved gift or earlier notice has this reference, or the same donor, amount and date. It runs again when you approve.</div>';
+      }
+    }
+    $('dupbox').innerHTML = box;
+
+    var th = '';
+    if (c.stage === 'approved') {
+      var row = state.rows.filter(function (r) { return r.cardId === c.id; })[0];
+      th = '<div class="field"><label for="ty">Thank-you draft (editable, one per gift)</label><textarea id="ty" style="min-height:140px">' + esc(row.thankYou) + '</textarea></div>';
+    }
+    $('thanks').innerHTML = th;
+    if (c.stage === 'approved') $('ty').addEventListener('input', function () { row_set(c.id, $('ty').value); });
+
+    var ah = '';
+    if (open) {
+      ah += '<button class="primary" id="approve">Approve</button>';
+      if (c.stage === 'possible_duplicate' && c.dup && c.dup.level === 'possible') ah += '<button id="notdup">Not a duplicate, approve anyway</button>';
+      ah += '<button class="quiet" id="reject">Reject</button>';
+    }
+    $('detailActions').innerHTML = ah;
+    if (open) {
+      $('approve').onclick = function () { doApprove(c.id, false); };
+      if ($('notdup')) $('notdup').onclick = function () { doApprove(c.id, true); };
+      $('reject').onclick = function () {
+        L.rejectCard(state, c.id, c.dup ? 'Rejected: ' + c.dup.why : 'Rejected by a person.');
+        banner('ok', 'Rejected. Nothing was added to the total and no thank-you was drafted.'); render();
+      };
+    }
+  }
+
+  function row_set(id, text) {
+    state.rows.forEach(function (r) { if (r.cardId === id) r.thankYou = text; });
+  }
+
+  function doApprove(id, notDuplicate) {
+    var res = L.approveCard(state, id, readValues(), '', { notDuplicate: notDuplicate });
+    if (res.duplicate) {
+      banner('dup', 'Held as a possible duplicate. ' + esc(res.dup.why) + ' Nothing was added, no thank-you was drafted, and the total is unchanged.');
+    } else if (!res.ok && res.missing) {
+      banner('err', 'Cannot approve yet. A person needs to fill in: ' + res.missing.map(function (f) { return NAMES[f]; }).join(', ') + '.');
+    } else if (!res.ok) {
+      banner('err', esc(res.error || 'Could not approve.'));
+    } else {
+      banner('ok', 'Approved. One thank-you draft was created. Nothing is sent.');
+    }
+    render();
   }
 
   $('example').onclick = function () { $('notice').value = L.EXAMPLE; banner('', ''); };
 
-  $('extract').onclick = function () {
+  $('add').onclick = function () {
     var text = $('notice').value;
     if (!text.trim()) { banner('err', 'Paste a gift notice first, or press Load example.'); return; }
-    var result = L.extractGift(text);
-    current = { text: text, result: result };
-    renderRow(result, text);
-    if (!checkDuplicateNow(result.values)) {
-      banner(result.missing.length ? 'err' : 'ok',
-        result.missing.length ? 'Some fields were not found and are left empty. A person needs to check them.' : 'Extracted. Please check the row, then approve.');
-    }
-  };
-
-  $('approve').onclick = function () {
-    var res = L.approveRow(state, readValues());
-    if (res.duplicate) {
-      checkDuplicateNow(readValues());
-      state.duplicatesFlagged = state.duplicatesFlagged; // counted inside approveRow
-    } else if (!res.ok) {
-      banner('err', 'Cannot approve yet. A person needs to fill in: ' + res.missing.map(function (f) { return NAMES[f]; }).join(', ') + '.');
+    var c = L.submitNotice(state, text);
+    selected = c.id;
+    $('notice').value = '';
+    if (c.stage === 'possible_duplicate') {
+      banner('dup', 'Notice #' + c.id + ' was held as a possible duplicate. ' + esc(c.dup.why) + ' A person reviews it. Nothing was added to the total.');
     } else {
-      banner('ok', 'Approved. One thank-you draft was created below. Nothing is sent.');
-      $('review').classList.add('hidden');
+      banner('ok', 'Notice #' + c.id + ' is waiting for a check. Review the row below, then approve it.' + (c.missing.length ? ' Some fields were not found. A person needs to check them.' : ''));
     }
-    renderList();
+    render();
   };
 
   $('export').onclick = function () {
@@ -193,11 +274,11 @@
   };
 
   $('reset').onclick = function () {
-    state = L.createState(); current = null;
-    $('notice').value = ''; $('review').classList.add('hidden'); banner('', ''); renderList();
+    state = L.createState(); selected = null; $('notice').value = ''; banner('', ''); render();
   };
 
-  renderList();
+  window.__giftApp = { get state() { return state; } }; // read-only handle for automated checks
+  render();
 })();
 </script>
 </body>
