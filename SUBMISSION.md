@@ -1,117 +1,104 @@
-# Submission template
-
-Copy this file to the root of your team's repo as `SUBMISSION.md`, fill in every section, and send your repo link to the organizers by **8:00 pm**. Short answers are fine. Judges read it alongside your demo (see [`JUDGING.md`](JUDGING.md)), and QWELL uses it to decide what to pick up in January.
-
-Everything built at the Impact Lab is open source and donated to QWELL. Keep API keys, real names of members or donors, and real contact details out of this file and your repo.
+# Submission: QWELL Ops
 
 ## 1. Team and track
 
-- Team name:
-- Team members (as you'd like to be credited; first names or GitHub handles are enough):
-- Track: Modern Organization Operations / Revenue and Community Manager Agents / Impact Dashboards / Privacy-First by Design
-- How far you got: the minimum demo on your track page, or which parts of the full brief in your track's `BRIEF.md`:
-- The QWELL user named in the brief (a role, for example the Executive Director):
+- Team name: HackathonQwellTeam
+- Team members: CarrKaden
+- Track: Modern Organization Operations
+- How far we got: the minimum demo (gift log) works end to end. From the full brief, we built the central intake API on Postgres: web, SMS (Twilio-format) and gift-notice entry points, person de-duplication, consent per purpose, a crisis screen and a review queue. Not yet built: task matching for Alex, approving drafts into the outbox, and Clayton's weekly digest.
+- The QWELL user named in the brief: the General Operations Lead, with the Executive Director reading the review queue.
 
-**Summary.** One paragraph: what you built, who at QWELL uses it, and what changes for them.
+**Summary.** QWELL Ops gives the operations lead one place where every offer to help and every gift notice lands, whatever channel it came through. A pasted gift notice becomes a checked, approved finance record with a thank-you draft, and a repeat of the same notice is caught before it can double-count. Website signups and texts flow through one pipeline. That pipeline spots the same person twice, records what they agreed to be contacted about, honors STOP, and puts anything that needs a person (a possible crisis, a duplicate, access needs, a business owner who belongs with the CRO) in one review queue, urgent items first.
 
 ## 2. The demo judges see by 8:00
 
-Describe the run you'll show, step by step, using the pack's fictional data. The QWELL team asks every team to show these four things:
-
-- A routine case that runs without the Executive Director approving every step.
-- A replay of a duplicate, a changed preference or an exception, and how the system remembers its earlier decision.
-- A short update for the Executive Director with progress, the next action and anything that needs a person's judgment.
-- Anonymous research kept apart from identifiable community relationships, where your track touches either one.
-
-Fill in:
-
-- Starting point (scenario clock time, files and endpoints used):
+- Starting point: a clean start (`POST /api/reset` on the gift log, a fresh `qwell_ops` database). Pack data: the minimum-demo notice and Alex's profile (`data/story/`).
 - Steps in the demo:
-- Planted cases your prototype handles (for example Alex's duplicate gift, the opted-out business, the withheld cell, the crisis message):
-- Scorer output, if your track has a scorer in `tools/`:
-- What is simulated (sending, time, data feeds):
+  1. **Gift log** (http://127.0.0.1:8800): paste "Dec 10, 2026. Juniper Circle gave $250 for volunteer training. Gift reference DEMO-017." The page fills in date, donor, amount, purpose and reference, each highlighted in the source beside it.
+  2. Enter the approver's name and approve. A thank-you draft in QWELL's voice keeps the stated purpose. Download the CSV.
+  3. Paste the same notice again. It's flagged ("Same gift reference DEMO-017 as G-0001") and can't be approved. The export still totals $250, with one thank-you.
+  4. **Central API** (http://127.0.0.1:8900/docs): Alex signs up on the web form (editing, about 40 minutes a week). A second signup with different capital letters in the email merges into the same person and is flagged. Alex's availability is now recorded as 15 minutes a week.
+  5. A text arrives through the Twilio webhook. It's queued for a reply, and no text is sent.
+  6. A text with crisis language goes to the top of the review queue as urgent, with the crisis resources, and gets no automated reply.
+  7. A text saying STOP opts that person out of every purpose.
+  8. `GET /v1/review-queue` shows the Executive Director what needs a person, urgent first.
+- Planted cases handled: the duplicate gift notice; the same person signing up twice with differently capitalized emails (the `SU-0009`/`SU-0038` pattern); a crisis message; an opt-out; access needs and business owners routed to a person.
+- Scorer output: Track 1 has no scorer.
+- What is simulated: all sending (the Twilio adapter returns empty TwiML; nothing is delivered), and all data is fictional.
 
 ## 3. How another volunteer runs it
 
-Write this for a QWELL volunteer who wasn't at the event and has an hour.
+- What they need: macOS or Linux, Python 3.9+, Postgres 16. No accounts and no API key.
+- Setup from a fresh clone:
+  ```bash
+  # Gift log (standard library only)
+  python3 app/server.py                       # http://127.0.0.1:8800
 
-- What they need (language version, packages, accounts, an API key):
-- Setup from a fresh clone, as commands they can paste:
-- Where settings live (model, schedule, thresholds, message templates) and which ones they may change:
-- How long setup takes, in minutes:
-- How to run the fictional test cases, and what a passing run looks like:
-- **How to pause it:** the single step that stops every agent action, what happens to drafts or queued items while it's paused, and how to resume without sending anything twice.
+  # Central API
+  brew install postgresql@16 && brew services start postgresql@16
+  createdb qwell_ops
+  python3 -m venv .venv && .venv/bin/pip install -r api/requirements.txt
+  DATABASE_URL=postgresql:///qwell_ops .venv/bin/uvicorn main:app --app-dir api --port 8900
+  ```
+- Where settings live: `DATABASE_URL` and `QWELL_APP_PORT` come from the environment. The thank-you template is `thank_you()` in `app/gifts.py`. The crisis phrases are `CRISIS_PATTERNS` in `api/pipeline.py`. Widen the crisis list freely; never narrow it without review.
+- How long setup takes: about 10 minutes.
+- Test cases: the steps in section 2. A passing run shows the export at $250 with one thank-you, the duplicate flagged, and an urgent crisis item at the top of the review queue.
+- **How to pause it:** stop the two processes (Ctrl-C). Nothing sends on its own, so pausing loses nothing. Records stay in Postgres and `app/state/gifts.json`, and restarting picks up where it left off without sending anything twice.
 
 ## 4. What it costs after the free credits
 
-The event's API credits run out. State what this costs QWELL each month at an example volume. The QWELL team's Planning Doc asks teams to aim for a $0 recurring software pilot and to show what still runs when AI credits run out. Planning estimates are fine if you label them as estimates.
-
-- Example monthly volume (for example 40 signups, 60 gifts, 4 dashboard refreshes):
-- Model or models used, and why:
-- Tokens per run, input and output, measured from your demo:
-- AI cost per month:
-- Hosting and software per month:
-- Volunteer minutes per month to run and review it:
-- What still works if the AI budget is zero:
-
-An example of the arithmetic, using the list prices in [`starter/README.md`](starter/README.md): 120 runs a month at about 6,000 input and 1,000 output tokens each comes to about $0.13 a month on Claude Haiku 5.5, $2.64 on Claude Sonnet 5.5 and $5.28 on Claude Opus 5.5. Use your own measured token counts.
+- Example monthly volume: 40 signups, 60 gifts, 200 texts.
+- Models used: none. Parsing, de-duplication and routing are local, deterministic code.
+- Tokens per run: 0.
+- AI cost per month: $0.
+- Hosting and software per month: $0 on a volunteer's laptop or a free-tier Postgres. Twilio, once turned on, costs per message (an estimate to confirm against Twilio's current price list).
+- Volunteer minutes per month: about 2 minutes per gift to check and approve, and about 5 minutes a day on the review queue (planning estimates).
+- What still works with a $0 AI budget: everything.
 
 ## 5. Decisions that stay with a person
 
-List each decision your prototype leaves to a person, who makes it (a role), and what the agent prepares so that person can decide quickly.
-
-At a minimum, a person handles everything on the hand-off list in [`GUARDRAILS.md`](GUARDRAILS.md): someone who may be in danger, a donor who wants to discuss a large gift, a reporter, a question about someone's own data, a complaint about a partner, a message that looks like a scam, and anything the agent isn't sure about. Add the decisions your track raises, such as an individualized ask, a partnership commitment, releasing a research number, or a pass or hold decision on a new data field.
-
-- Decision / who decides / what the agent prepares:
-- Decision / who decides / what the agent prepares:
+- A possible crisis / any team member, right away / the message is at the top of the queue, marked urgent, with the crisis resources. No automated reply.
+- Approving a gift record / a finance volunteer / fields pulled from the source with highlights, missing fields flagged, duplicates blocked.
+- Sending any thank-you or reply / the Executive Director or ops lead / an editable draft in QWELL's voice with an opt-out line.
+- Whether a flagged duplicate is really a separate gift / a finance volunteer / the matching record and the reason; the reason they give is kept in the log.
+- Merging two signups into one person / the ops lead / a duplicate item in the queue.
+- Partner leads from business owners / the CRO / a `route_to_cro` item.
+- Access needs and replies in another language / the ops lead / a queue item with the stated need.
+- Everything else on the hand-off list in `GUARDRAILS.md` (large gifts, press, data questions, complaints, scams) / the Executive Director / a `needs_person` queue item.
 
 ## 6. Owner and backup
 
-The real impact comes when winning projects keep working with QWELL after the night.
-
-- Proposed owner at QWELL (a role):
-- Backup (a role):
-- Who on your team can answer questions in January, and how QWELL reaches them (a GitHub handle is enough):
-- What the owner does each week to keep it running:
+- Proposed owner: the General Operations Lead.
+- Backup: the Executive Director.
+- January contact: GitHub `CarrKaden`.
+- Weekly upkeep: clear the review queue, export the gift CSV for finance, and back up the database (`pg_dump qwell_ops > backup.sql`).
 
 ## 7. Portable export
 
-QWELL should be able to take its records out and load them somewhere else.
-
-- Format (CSV, JSON or Markdown):
-- What it contains (for example each record's stage, source, contact permissions and next action):
-- The command or button that produces it:
-- How to load it into another tool (a spreadsheet, Mailchimp, Attio, another CRM):
-- Anything that lives only inside a paid or third-party service:
+- Format: CSV for gifts; Postgres tables for everything else.
+- Contents: each gift's date, donor, amount, frequency, purpose, reference, approver, approval time, source text and thank-you draft.
+- How to produce it: the "Download CSV" button, or `GET /api/export.csv`. For the database: `pg_dump qwell_ops`, or `\copy people TO 'people.csv' CSV HEADER` per table.
+- Loading elsewhere: the CSV opens in any spreadsheet or imports into a CRM.
+- Lives only in a third-party service: nothing.
 
 ## 8. The January measure
 
-Name what QWELL should measure in a January pilot to see whether this helps. The QWELL team's drafts suggest these; use them or replace them:
-
-- Modern Organization Operations: share of signups completing a first task within seven days, repeat contributions, unassigned signups, and how often the lead had to step in.
-- Revenue and Community Manager Agents: relevant replies, qualified conversations, suppressed duplicates, and volunteer minutes per relationship advanced.
-- Impact Dashboards: the lag from a source update to a usable view.
-- Privacy-First by Design: whether a second volunteer can rerun the passing and failing cases and explain exactly what moves to a new device, and the review time for one proposed collection change.
-
-Baseline staff time is unverified, so measure it in the pilot.
-
-- Measure:
-- How it's collected without extra volunteer work:
-- Baseline (a planning estimate, labelled as one):
-- What would count as success after four weeks:
+- Measure: hours from signup to the first reply, and the share of signups with a first task within seven days.
+- How it's collected: `inbound_events.received_at` and the first approved reply in `messages` are recorded automatically.
+- Baseline: 14 signups with no reply; a median of 11 days to a first task (pack data). The 25 minutes per signup is QWELL's unverified planning estimate.
+- Success after four weeks: every signup gets a reply within 48 hours, and none sits unanswered.
 
 ## 9. Data and privacy
 
-- Pack files and mock API endpoints your prototype uses:
-- Exactly which fields are sent to Claude, and which stay on the machine:
-- How contact preferences and opt-outs are honored for each purpose (fundraising appeals and program updates are separate):
-- How research or survey data is kept apart from relationship records:
-- Confirm that no answer-key file went into a prompt, and that you used the scorer instead:
-- What would need review before this touched real data:
+- Pack data used: `data/story/` (Alex) and the minimum-demo notice. The mock API runs alongside for the clock and the outbox.
+- Sent to Claude: nothing. All processing is local.
+- Contact preferences: consent is stored per purpose (fundraising appeals, program updates, volunteer asks, event invites). STOP opts the person out of all of them, and pausing one purpose leaves the others alone.
+- Research data: none is collected or stored. Survey answers never enter this database.
+- Answer keys: none were read or used.
+- Before real data: review the crisis phrase list with QWELL, put the API behind authentication, check Twilio's webhook signatures, and agree how long records are kept.
 
 ## 10. Repo
 
-- Repo URL:
-- MIT License in the repo's root (required for judging; copy [`LICENSE`](LICENSE) from this pack): yes / no
-- Commit or tag to judge:
-- Screenshots or a short video (optional):
+- Repo URL: https://github.com/CarrKaden/HackathonQwellTeam
+- MIT License in the repo's root: yes
+- Commit or tag to judge: the latest on `main`

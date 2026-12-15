@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QWELL Ops · Gift log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#24212B; --muted:rgba(36,33,43,.72); --pink:#E44B7E; --surface:#F5F1EC; --track:#E6E0D9; --white:#fff; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:500 16px/24px "Plus Jakarta Sans", system-ui, sans-serif; color:var(--ink);
+         background:linear-gradient(180deg,#FAC1AC 0,#FFDC94 160px,#FAC1AC 320px,#D5AFE2 520px,#F5F1EC 760px) no-repeat, var(--surface); }
+  header { padding:24px 32px 8px; display:flex; align-items:center; gap:16px; }
+  header img { height:40px; }
+  h1 { font-size:32px; line-height:40px; font-weight:800; margin:0; }
+  h2 { font-size:20px; line-height:28px; font-weight:800; margin:0 0 12px; }
+  .sub { color:var(--muted); margin:0 32px 16px; }
+  main { padding:0 32px 48px; display:grid; gap:20px; max-width:1200px; }
+  .card { background:var(--white); border-radius:16px; padding:20px; box-shadow:0 1px 0 var(--track); }
+  textarea, input { font:inherit; color:var(--ink); background:var(--surface); border:1px solid var(--track); border-radius:8px; padding:8px 12px; width:100%; }
+  textarea { min-height:96px; resize:vertical; }
+  button { font:700 16px/20px inherit; font-family:inherit; border:0; border-radius:999px; padding:10px 18px; cursor:pointer; background:var(--ink); color:#fff; }
+  button.pink { background:var(--pink); }
+  button.ghost { background:var(--surface); color:var(--ink); border:1px solid var(--track); }
+  button:disabled { opacity:.4; cursor:not-allowed; }
+  .row { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  .stats { display:flex; gap:12px; flex-wrap:wrap; }
+  .stat { background:var(--surface); border-radius:12px; padding:12px 16px; min-width:150px; }
+  .stat b { display:block; font-size:24px; line-height:32px; font-weight:800; }
+  .stat span { font:600 14px/20px inherit; font-family:inherit; color:var(--muted); }
+  .gift { border:1px solid var(--track); border-radius:16px; padding:16px; display:grid; grid-template-columns:1.3fr 1fr; gap:20px; }
+  .gift.duplicate { border:2px solid var(--pink); }
+  .gift.discarded { opacity:.5; }
+  .fields { display:grid; grid-template-columns:120px 1fr; gap:8px 12px; align-items:center; }
+  .fields label { font:600 14px/20px inherit; font-family:inherit; color:var(--muted); }
+  .src { background:var(--surface); border-radius:12px; padding:12px; white-space:pre-wrap; font-size:15px; }
+  mark { border-radius:4px; padding:0 2px; }
+  mark.date{background:#D1C4EB} mark.donor{background:#E7C2D8} mark.amount{background:#FFD6B6} mark.purpose{background:#FABFC5} mark.reference{background:#FFDC94}
+  .chip { display:inline-block; font:600 14px/20px inherit; font-family:inherit; padding:2px 10px; border-radius:999px; background:var(--surface); }
+  .chip.approved { background:var(--ink); color:#fff; }
+  .chip.duplicate { background:var(--pink); color:#fff; }
+  .alert { color:var(--ink); background:#FABFC5; border-radius:8px; padding:8px 12px; font-weight:600; }
+  .muted { color:var(--muted); font-size:14px; }
+  .legend mark { font-size:13px; }
+  #toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; padding:10px 18px; border-radius:999px; display:none; }
+</style>
+</head>
+<body>
+<header>
+  <img src="/logo" alt="QWELL" onerror="this.remove()">
+  <h1>Gift log</h1>
+</header>
+<p class="sub">Paste a gift notice. Check each field against the source, approve it, then export for finance. Nothing is sent from this page.</p>
+<main>
+  <section class="card">
+    <h2>1. Paste a gift notice</h2>
+    <textarea id="notice" placeholder="Dec 10, 2026. Juniper Circle gave $250 for volunteer training. Gift reference DEMO-017."></textarea>
+    <div class="row" style="margin-top:12px">
+      <button class="pink" onclick="parse()">Pull out the details</button>
+      <button class="ghost" onclick="demo()">Use the demo notice</button>
+      <span class="muted">Parsed on this computer. No AI call, $0 per gift.</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="row" style="justify-content:space-between">
+      <h2 style="margin:0">2. Review and approve</h2>
+      <div class="row">
+        <input id="who" placeholder="Your name (approver)" style="width:220px">
+      </div>
+    </div>
+    <p class="legend muted">Highlights show where each field came from:
+      <mark class="date">date</mark> <mark class="donor">donor</mark> <mark class="amount">amount</mark> <mark class="purpose">purpose</mark> <mark class="reference">reference</mark></p>
+    <div id="gifts" style="display:grid;gap:12px"></div>
+  </section>
+
+  <section class="card">
+    <h2>3. Export for finance</h2>
+    <div class="stats" id="stats"></div>
+    <div class="row" style="margin-top:12px">
+      <a id="exportLink" href="/api/export.csv"><button>Download CSV</button></a>
+      <button class="ghost" onclick="resetAll()">Reset demo</button>
+    </div>
+  </section>
+</main>
+<div id="toast"></div>
+<script>
+const DEMO = "Dec 10, 2026. Juniper Circle gave $250 for volunteer training. Gift reference DEMO-017.";
+const FIELDS = ["date","donor","amount","frequency","purpose","reference"];
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.style.display="block"; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display="none",3500); }
+async function api(path, body){
+  const r = await fetch(path, body===undefined ? {} : {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+  const j = await r.json(); if(!r.ok){ toast(j.error || "Something went wrong"); }
+  return j;
+}
+function highlight(src, spans){
+  const marks = Object.entries(spans||{}).filter(([,s])=>s).sort((a,b)=>a[1][0]-b[1][0]);
+  let out="", i=0;
+  for(const [k,[a,b]] of marks){ if(a<i) continue; out += esc(src.slice(i,a)) + `<mark class="${k}">${esc(src.slice(a,b))}</mark>`; i=b; }
+  return out + esc(src.slice(i));
+}
+function money(v){ const n=Number(v||0); return "$"+n.toLocaleString("en-US",{minimumFractionDigits: n%1?2:0, maximumFractionDigits:2}); }
+function card(g){
+  const locked = g.status !== "pending";
+  const f = g.fields;
+  const inputs = FIELDS.map(k => `<label>${k}</label><input data-k="${k}" value="${esc(f[k])}" ${locked?"disabled":""} onchange="edit('${g.id}', this)">`).join("");
+  let status = `<span class="chip ${g.status}">${g.status==="pending"?"needs review":g.status}</span>`;
+  let notes = "";
+  if(g.status==="duplicate") notes = `<p class="alert">Possible duplicate. ${esc(g.duplicate_reason)}. It's left out of the export and gets no thank-you.</p>`;
+  if(g.missing?.length && g.status==="pending") notes += `<p class="alert">Couldn't find: ${g.missing.join(", ")}. Fill it in from the source.</p>`;
+  let actions = "";
+  if(g.status==="pending") actions = `<button class="pink" onclick="act('${g.id}','approve')">Approve</button> <button class="ghost" onclick="act('${g.id}','discard')">Discard</button>`;
+  if(g.status==="duplicate") actions = `<button onclick="act('${g.id}','discard')">Discard duplicate</button> <button class="ghost" onclick="separate('${g.id}')">It's a separate gift</button>`;
+  if(g.status==="approved") actions = `<span class="muted">Approved by ${esc(g.approved_by)} · ${esc(g.approved_at)}</span> <button class="ghost" onclick="act('${g.id}','reopen')">Reopen</button>`;
+  const ty = g.thank_you ? `<label class="muted" style="display:block;margin-top:12px">Thank-you draft (edit freely; the director approves before anything is sent)</label>
+     <textarea data-k="thank_you" ${g.status==="approved"?"disabled":""} onchange="edit('${g.id}', this)" style="min-height:170px">${esc(g.thank_you)}</textarea>` : "";
+  return `<div class="gift ${g.status}">
+    <div><div class="row" style="justify-content:space-between;margin-bottom:8px"><b>${g.id}</b>${status}</div>
+      ${notes}<div class="fields">${inputs}</div>${ty}
+      <div class="row" style="margin-top:12px">${actions}</div></div>
+    <div><div class="muted">Source</div><div class="src">${highlight(g.source, g.spans)}</div></div>
+  </div>`;
+}
+async function refresh(){
+  const d = await api("/api/gifts");
+  $("#gifts").innerHTML = d.gifts.slice().reverse().map(card).join("") || `<p class="muted">No gifts yet.</p>`;
+  const s = d.summary;
+  $("#stats").innerHTML = `<div class="stat"><span>Export total</span><b>${money(s.export_total)}</b></div>
+    <div class="stat"><span>Gifts in export</span><b>${s.export_count}</b></div>
+    <div class="stat"><span>Thank-you drafts</span><b>${s.thank_yous}</b></div>
+    <div class="stat"><span>Need review</span><b>${s.needs_review}</b></div>`;
+}
+async function parse(){
+  const text = $("#notice").value.trim(); if(!text) return toast("Paste a gift notice first.");
+  const r = await api("/api/parse", {text});
+  if(r.gift) toast(r.gift.status==="duplicate" ? "Duplicate flagged: "+r.gift.duplicate_reason : "Pulled out the details. Check them against the source.");
+  refresh();
+}
+function demo(){ $("#notice").value = DEMO; }
+async function edit(id, el){ await api(`/api/gifts/${id}/edit`, {[el.dataset.k]: el.value}); refresh(); }
+async function act(id, action){
+  const body = action==="approve" ? {approved_by: $("#who").value} : {};
+  const r = await api(`/api/gifts/${id}/${action}`, body);
+  if(r.gift && action==="approve" && r.gift.status==="approved") toast("Approved. It's in the export.");
+  refresh();
+}
+async function separate(id){
+  const note = prompt("Why is this a separate gift? (kept in the log)"); if(note===null) return;
+  await api(`/api/gifts/${id}/separate`, {note}); refresh();
+}
+async function resetAll(){ if(confirm("Clear every gift in this demo?")){ await api("/api/reset", {}); refresh(); } }
+refresh();
+</script>
+</body>
+</html>
