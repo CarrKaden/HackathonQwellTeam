@@ -342,6 +342,8 @@ def approve_message(mid: int, a: Approve):
         payload = {"to": m["to_addr"], "channel": m["channel"], "purpose": m["purpose"], "body": body}
         if m["channel"] == "email":
             payload["subject"] = m["subject"] or "A note from QWELL"
+        if m["purpose"] == "direct_reply":
+            payload["related_id"] = f"EV-{m['in_reply_to'] or m['id']}"
         code, r = mock("POST", "/outbox", payload)
         status = "recorded" if code < 300 else "suppressed"
         c.execute("UPDATE messages SET status=%s, approved_by=%s, body=%s, outbox_id=%s, note=COALESCE(note,'')||%s WHERE id=%s",
