@@ -1,0 +1,85 @@
+person_ref,first_name,activation_status,stage,days_waiting,lead_touches,needs_a_person,why
+SU-0004,Camila,never_activated,1. Waiting for a welcome reply,96,0,yes,Never heard back
+SU-0009,Dana,never_activated,1. Waiting for a welcome reply,90,0,yes,Never heard back
+SU-0016,Zoe,never_activated,1. Waiting for a welcome reply,82,0,yes,Never heard back
+SU-0020,Riley,never_activated,1. Waiting for a welcome reply,73,0,yes,Never heard back
+SU-0025,Priya,never_activated,1. Waiting for a welcome reply,61,0,yes,Never heard back
+SU-0033,Imani,never_activated,1. Waiting for a welcome reply,54,0,yes,Never heard back
+SU-0038,Dana,never_activated,1. Waiting for a welcome reply,48,0,yes,Never heard back
+SU-0039,Valentina,never_activated,1. Waiting for a welcome reply,46,0,yes,Never heard back
+SU-0044,Rosalind,never_activated,1. Waiting for a welcome reply,38,0,yes,Business owner: belongs with the CRO; Never heard back
+SU-0063,Jordan,never_activated,1. Waiting for a welcome reply,11,0,yes,Never heard back
+SU-0065,Celeste,never_activated,1. Waiting for a welcome reply,6,0,yes,Never heard back
+SU-0066,Vera,never_activated,1. Waiting for a welcome reply,4,0,yes,Never heard back
+SU-0068,Isaac,never_activated,1. Waiting for a welcome reply,4,0,yes,Never heard back
+SU-0069,Marcus,never_activated,1. Waiting for a welcome reply,0,0,yes,Never heard back
+SU-0007,Quinn,never_activated,2. Agreement not signed,91,1,yes,Agreement unsigned 91 days
+SU-0008,Hannah,never_activated,2. Agreement not signed,88,1,yes,Agreement unsigned 88 days
+SU-0011,Ximena,never_activated,2. Agreement not signed,84,1,yes,Agreement unsigned 84 days
+SU-0014,Minh,never_activated,2. Agreement not signed,79,1,yes,Agreement unsigned 79 days
+SU-0021,Nadia,never_activated,2. Agreement not signed,62,1,yes,Agreement unsigned 62 days
+SU-0027,Ximena,never_activated,2. Agreement not signed,56,1,yes,Agreement unsigned 56 days
+SU-0030,Emerson,never_activated,2. Agreement not signed,56,1,yes,Agreement unsigned 56 days
+SU-0029,Xavier,never_activated,2. Agreement not signed,45,1,yes,Agreement unsigned 45 days
+SU-0037,Taylor,never_activated,2. Agreement not signed,36,1,yes,Agreement unsigned 36 days
+SU-0047,Marisol,never_activated,2. Agreement not signed,33,1,yes,"Wrote in Spanish, got an English reply; Agreement unsigned 33 days"
+SU-ALEX,Alex,active,2. Agreement not signed,33,3,yes,Agreement unsigned 33 days
+SU-0050,Esme,never_activated,2. Agreement not signed,30,1,yes,Agreement unsigned 30 days
+SU-0049,Vera,never_activated,2. Agreement not signed,27,1,yes,Agreement unsigned 27 days
+SU-0053,Maya,never_activated,2. Agreement not signed,27,1,yes,Agreement unsigned 27 days
+SU-0051,Morgan,never_activated,2. Agreement not signed,25,1,yes,Agreement unsigned 25 days
+SU-0055,Bryce,never_activated,2. Agreement not signed,21,1,yes,Agreement unsigned 21 days
+SU-0052,Ramon,never_activated,2. Agreement not signed,12,1,yes,Agreement unsigned 12 days
+SU-0061,Priya,never_activated,2. Agreement not signed,10,1,no,
+SU-0057,Hannah,never_activated,2. Agreement not signed,6,1,no,
+SU-0064,Celeste,never_activated,2. Agreement not signed,6,1,no,
+SU-0045,Noor,never_activated,3. Workspace invite missing,25,1,yes,"Signed, never got the workspace invite"
+SU-0003,Dev,never_activated,4. No first task offered,92,2,no,
+SU-0002,Darius,never_activated,4. No first task offered,89,1,no,
+SU-0006,Valentina,never_activated,4. No first task offered,83,1,no,
+SU-0013,Carmen,never_activated,4. No first task offered,83,2,no,
+SU-0017,Carmen,never_activated,4. No first task offered,71,1,no,
+SU-0019,Camila,never_activated,4. No first task offered,65,2,no,
+SU-0031,Hollis,never_activated,4. No first task offered,50,2,yes,Needs a step-free site or remote work
+SU-0046,Beto,never_activated,4. No first task offered,33,2,no,
+SU-0054,Imani,never_activated,4. No first task offered,22,1,no,
+V0140,?,never_activated,4. No first task offered,7,1,no,
+SU-0059,Jamal,never_activated,4. No first task offered,4,1,no,
+SU-0062,Nico,never_activated,4. No first task offered,3,2,no,
+SU-0058,Nadia,never_activated,4. No first task offered,0,2,no,
+SU-0060,Zoe,never_activated,4. No first task offered,0,1,no,
+SU-0067,Priya,never_activated,4. No first task offered,0,1,no,
+SU-0018,Minh,never_activated,"5. Task offered, not done",68,2,no,
+SU-0010,Priya,never_activated,"5. Task offered, not done",64,3,no,
+SU-0022,Arjun,never_activated,"5. Task offered, not done",59,3,yes,"Placed, no follow-up"
+SU-0015,Carmen,never_activated,"5. Task offered, not done",58,3,no,
+SU-0028,Maya,never_activated,"5. Task offered, not done",48,2,no,
+V0132,?,never_activated,"5. Task offered, not done",48,2,no,
+SU-0034,Marcus,never_activated,"5. Task offered, not done",39,2,no,
+SU-0042,Kit,never_activated,"5. Task offered, not done",34,2,yes,"Remote only, was offered in-person"
+SU-0043,Keisha,never_activated,"5. Task offered, not done",29,2,yes,"Placed, no follow-up"
+V0065,?,never_activated,"5. Task offered, not done",29,3,no,
+V0032,?,never_activated,"5. Task offered, not done",28,3,no,
+V0105,?,never_activated,"5. Task offered, not done",23,2,no,
+V0082,?,never_activated,"5. Task offered, not done",13,2,no,
+V0067,?,never_activated,"5. Task offered, not done",8,3,no,
+V0039,?,never_activated,"5. Task offered, not done",2,2,no,
+V0076,?,never_activated,"5. Task offered, not done",0,3,no,
+SU-0001,Paloma,inactive,6. Needs a check-in,80,2,no,
+SU-0041,Avery,active,6. Needs a check-in,38,3,no,
+SU-0048,Kai,active,6. Needs a check-in,29,2,no,
+V0031,?,active,6. Needs a check-in,25,3,no,
+SU-0056,Iris,active,6. Needs a check-in,8,2,no,
+SU-0005,Wes,inactive,7. All steps done,,3,no,
+SU-0024,Ana,active,7. All steps done,,3,no,
+SU-0026,Jesse,active,7. All steps done,,3,no,
+SU-0032,Hayden,active,7. All steps done,,4,no,
+SU-0035,Yusuf,active,7. All steps done,,4,no,
+SU-0040,Lucia,active,7. All steps done,,4,no,
+V0011,?,active,7. All steps done,,4,no,
+V0078,?,active,7. All steps done,,3,no,
+V0112,?,active,7. All steps done,,4,no,
+V0121,?,active,7. All steps done,,4,no,
+SU-0023,Tamsin,paused,Paused,31,3,no,
+SU-0012,Theo,withdrawn,Withdrawn,,0,no,
+SU-0036,Celeste,withdrawn,Withdrawn,,0,no,

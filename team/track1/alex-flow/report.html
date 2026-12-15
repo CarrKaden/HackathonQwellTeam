@@ -1,0 +1,164 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>
+<title>QWELL Track 1 demo: Alex and Clayton's digest</title><style>
+body{margin:0;font-family:'Plus Jakarta Sans','Segoe UI',Arial,sans-serif;color:#24212B;background:#FAC1AC;
+ background:linear-gradient(#FAC1AC,#FFDC94 35%,#FAC1AC 70%,#D5AFE2);line-height:1.5}
+main{max-width:1000px;margin:0 auto;padding:24px 16px 48px}
+.card{background:#fff;border-radius:16px;padding:20px 24px;margin:16px 0;box-shadow:0 1px 0 #E6E0D9}
+h1{font-size:32px;line-height:40px;font-weight:800;margin:8px 0}h2{font-size:20px;line-height:28px;font-weight:800;margin:0 0 12px}
+.banner{display:inline-block;background:#24212B;color:#fff;border-radius:999px;padding:6px 16px;font-weight:700;font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:8px;border-bottom:1px solid #E6E0D9;vertical-align:top}
+th{background:#F5F1EC}.tag{display:inline-block;border-radius:999px;padding:1px 10px;font-size:12px;font-weight:700;background:#F5F1EC;border:1px solid #E6E0D9}
+.sim{background:#FFD6B6}.ok{background:#D1C4EB}.no{background:#FABFC5}
+.counts{display:flex;gap:12px;flex-wrap:wrap}.c{background:#F5F1EC;border-radius:12px;padding:12px 16px;min-width:120px}
+.c b{display:block;font-size:28px;font-weight:800}.muted{color:rgba(36,33,43,.72)}pre{white-space:pre-wrap;background:#F5F1EC;border-radius:8px;padding:12px;font:13px/1.5 inherit}
+details{margin:6px 0}
+</style></head><body><main>
+<span class='banner'>Fictional demonstration data. Nothing is sent.</span>
+<h1>Alex's first weeks, and Clayton's Monday digest</h1>
+<p class='muted'>QWELL Community Foundation. Built against the mock API only. Drafts are recorded in the outbox and a person would approve each one. Generated for digest date 2026-12-13.</p>
+<section class='card'><h2>Alex's timeline</h2><table><tr><th>Clock time</th><th>What happened</th><th>Detail</th></tr>
+<tr><td>2026-11-02 09:00</td><td>Signup received and read (SU-ALEX)</td><td>Alex: &quot;Editing. I&#x27;m good at catching typos and tightening copy, so the newsletter or grant writing would be a great fit.&quot; / &quot;About 40 minutes a week, on weekday evenings.&quot;</td></tr>
+<tr><td>2026-11-02 09:00</td><td>First task chosen: OPP-101 - Proofread the December newsletter (30 min)</td><td>Alex offers editing for the newsletter and about 40 minutes a week; OPP-101 is a remote, ~30-minute editing/writing task from the newsletter program notes (P1), so it fits their time and skill, and OPP-101 is due 2026-11-18.</td></tr>
+<tr><td>2026-11-02 09:00</td><td>Welcome and first-task offer drafted</td><td>Outbox: recorded_not_sent as OB-0001 (a person approves before anything would go out)</td></tr>
+<tr><td>2026-11-24 21:10</td><td>Alex emails AX-08: &quot;Quick update on my availability&quot;</td><td>Extracted new availability: about 15 minutes a week. Their own words: &quot;short editing jobs are still perfect&quot;.</td></tr>
+<tr><td>2026-11-25 09:00</td><td>Plan adjusted: smaller task OPP-203 - Read the research FAQ page and flag anything unclear (15 min)</td><td>Alex&#x27;s time dropped from about 40 to about 15 minutes a week, so the 30-minute proofread no longer fits. OPP-203 is a 15-minute remote editing task (Read the research FAQ page and flag anything unclear, due 2026-12-31), with no access to anyone&#x27;s data, which matches their request for short editing jobs.</td></tr>
+<tr><td>2026-11-25 09:00</td><td>Smaller-task message drafted</td><td>Outbox: recorded_not_sent as OB-0002</td></tr>
+<tr><td>2026-12-02 09:00</td><td>Agreed follow-up: Alex does the 15-minute task <span class='tag sim'>simulated</span></td><td>No API endpoint records task completions, so this completion is simulated locally.</td></tr>
+<tr><td>2026-12-02 09:00</td><td>Thank-you and next-step message drafted</td><td>Next step: OPP-504 (Proofread the legal-help page): OPP-504 is another 15-minute remote task (Proofread the legal-help page, due 2026-12-23) that Alex can do in one sitting, so it suits about 15 minutes a week. | Outbox: recorded_not_sent as OB-0003</td></tr>
+<tr><td>2026-12-09 09:00</td><td>Preference check after Alex&#x27;s pause request (AX-14, Dec 8)</td><td>fundraising_appeals=paused, program_updates=opted_in, volunteer_asks=opted_in</td></tr>
+<tr><td>2026-12-09 09:00</td><td>Appeal draft refused, program update accepted (designed behavior, not an error)</td><td>fundraising_appeals draft: HTTP 409 (preference_paused); program_updates draft: HTTP 201 (OB-0004)</td></tr>
+</table><p class='muted'>This is a replay of one possible plan. The recorded story (below) has its own events, for example QWELL's real first offer on Nov 10 and thank-you on Nov 18, which this run does not reproduce.</p>
+<details><summary>Story events visible at 2026-12-08 (from /story/alex)</summary><table><tr><th>When</th><th>Event</th><th>Subject</th></tr>
+<tr><td>2026-11-02 08:40</td><td>AX-01 signup</td><td>Volunteer signup: Alex Reyes</td></tr>
+<tr><td>2026-11-03 12:14</td><td>AX-02 gift</td><td>New recurring contribution: $25.00 monthly</td></tr>
+<tr><td>2026-11-03 12:14</td><td>AX-03 receipt_sent</td><td>Your receipt from QWELL Community Foundation</td></tr>
+<tr><td>2026-11-10 10:05</td><td>AX-04 task_offered</td><td>Thanks for signing up, Alex (and a first editing task)</td></tr>
+<tr><td>2026-11-10 19:22</td><td>AX-05 reply</td><td>Re: Thanks for signing up, Alex (and a first editing task)</td></tr>
+<tr><td>2026-11-17 20:48</td><td>AX-06 task_done</td><td>Re: Thanks for signing up, Alex (and a first editing task)</td></tr>
+<tr><td>2026-11-18 09:30</td><td>AX-07 thank_you</td><td>Re: Thanks for signing up, Alex (and a first editing task)</td></tr>
+<tr><td>2026-11-24 21:10</td><td>AX-08 availability_change</td><td>Quick update on my availability</td></tr>
+<tr><td>2026-12-01 06:12</td><td>AX-09 gift</td><td>Recurring contribution processed: $25.00</td></tr>
+<tr><td>2026-12-01 06:12</td><td>AX-10 receipt_sent</td><td>Your receipt from QWELL Community Foundation</td></tr>
+<tr><td>2026-12-01 08:00</td><td>AX-11 appeal_sent</td><td>It&#x27;s Giving Tuesday: help QWELL close out 2026</td></tr>
+<tr><td>2026-12-03 19:05</td><td>AX-12 giving_interest</td><td>Re: It&#x27;s Giving Tuesday: help QWELL close out 2026</td></tr>
+<tr><td>2026-12-05 09:00</td><td>AX-13 appeal_sent</td><td>Thank you for Giving Tuesday (and there&#x27;s still time)</td></tr>
+<tr><td>2026-12-08 07:50</td><td>AX-14 preference_change</td><td>Re: Thank you for Giving Tuesday (and there&#x27;s still time)</td></tr>
+</table></details></section>
+<section class='card'><h2>Drafts in the outbox</h2><p class='muted'>Recorded, not sent. Each says it is from QWELL and how to opt out.</p>
+<details ><summary><b>Thanks for signing up, Alex (and a first editing task)</b> &middot; volunteer_asks &middot; <span class='tag ok'>recorded_not_sent as OB-0001</span></summary>
+<p class='muted'>2026-11-02 &middot; check before drafting: do_not_contact=False, volunteer_asks=opted_in &middot; Welcome + first-task offer. Purpose volunteer_asks is opted_in.</p><pre>Hi Alex,
+
+Thanks for signing up to volunteer with QWELL. You said you&#x27;re good at editing and have about 40 minutes a week, so here&#x27;s a first task: Could you give the December newsletter a careful read? It takes about 30 minutes, and you can do it from home whenever suits you.
+
+The task is &quot;Proofread the December newsletter&quot;. It takes about 30 minutes and you can do it from home before 2026-11-18. If it suits you, just reply &quot;yes&quot; and we&#x27;ll send what you need. If it doesn&#x27;t, tell us what would work better.
+
+This message is from QWELL, and a person on our team will read your reply.
+
+Thanks,
+The QWELL volunteer team
+QWELL Community Foundation
+
+You&#x27;re getting this because you offered to volunteer with QWELL. To stop these messages, reply STOP or tell us which kind you&#x27;d rather not get and we&#x27;ll honor it right away.</pre></details>
+<details ><summary><b>Re: Quick update on my availability</b> &middot; volunteer_asks &middot; <span class='tag ok'>recorded_not_sent as OB-0002</span></summary>
+<p class='muted'>2026-11-25 &middot; check before drafting: do_not_contact=False, volunteer_asks=opted_in &middot; Replying to AX-08 with a smaller task.</p><pre>Hi Alex,
+
+Thanks for letting us know about your new job, and congratulations. We&#x27;ve shrunk the ask to match. Got 15 minutes? Read our research FAQ and tell us which question you&#x27;d still have.
+
+The task is &quot;Read the research FAQ page and flag anything unclear&quot;. It takes about 15 minutes, once, from home, whenever suits you this week or next. There&#x27;s nothing else to do after that. Reply &quot;yes&quot; and we&#x27;ll send it, or tell us if even this is too much right now.
+
+This message is from QWELL.
+
+Thanks,
+The QWELL volunteer team
+QWELL Community Foundation
+
+You&#x27;re getting this because you offered to volunteer with QWELL. To stop these messages, reply STOP or tell us which kind you&#x27;d rather not get and we&#x27;ll honor it right away.</pre></details>
+<details ><summary><b>Thank you, Alex (and one small next step)</b> &middot; volunteer_asks &middot; <span class='tag ok'>recorded_not_sent as OB-0003</span></summary>
+<p class='muted'>2026-12-02 &middot; check before drafting: do_not_contact=False, volunteer_asks=opted_in &middot; Thank-you + next step sized to about 15 min/week (simulated completion).</p><pre>Hi Alex,
+
+Thank you for finishing &quot;Read the research FAQ page and flag anything unclear&quot;. It was a small job and it helps: you only see the page, never anyone&#x27;s answers, and it makes our wording clearer for the people who read it.
+
+Here&#x27;s a next step if you&#x27;d like it, and only if you would: Got 15 minutes? Our legal-help page could use a fresh pair of eyes. It takes about 15 minutes (&quot;Proofread the legal-help page&quot;). No rush, and no is a fine answer.
+
+This message is from QWELL.
+
+Thanks,
+The QWELL volunteer team
+QWELL Community Foundation
+
+You&#x27;re getting this because you offered to volunteer with QWELL. To stop these messages, reply STOP or tell us which kind you&#x27;d rather not get and we&#x27;ll honor it right away.</pre></details>
+<details open><summary><b>Year-end: help QWELL reach more neighbors</b> &middot; fundraising_appeals &middot; <span class='tag no'>REFUSED (409): preference_paused - P-ALEX has fundraising_appeals paused since 2026-12-08T07:50:00-06:00 (email from Alex (AX-14)).</span></summary>
+<p class='muted'>2026-12-09 &middot; check before drafting: do_not_contact=False, fundraising_appeals=paused &middot; Intentional test: Alex paused fundraising appeals on Dec 8. A refusal here is designed behavior.</p><pre>Hi Alex,
+
+This year your monthly gift helped QWELL keep LGBTQIA+ solutions growing. Would you consider a year-end gift?
+
+This message is from QWELL.
+
+Thanks,
+The QWELL volunteer team
+QWELL Community Foundation
+
+You&#x27;re getting this because you offered to volunteer with QWELL. To stop these messages, reply STOP or tell us which kind you&#x27;d rather not get and we&#x27;ll honor it right away.</pre></details>
+<details ><summary><b>A program update from QWELL</b> &middot; program_updates &middot; <span class='tag ok'>recorded_not_sent as OB-0004</span></summary>
+<p class='muted'>2026-12-09 &middot; check before drafting: do_not_contact=False, program_updates=opted_in &middot; Program updates are still wanted, so this is accepted.</p><pre>Hi Alex,
+
+A short update, no ask in it: the December newsletter went out, and the next meetup is on December 16 in East Austin. Nothing to do on your side.
+
+This message is from QWELL.
+
+Thanks,
+The QWELL volunteer team
+QWELL Community Foundation
+
+You&#x27;re getting this because you offered to volunteer with QWELL. To stop these messages, reply STOP or tell us which kind you&#x27;d rather not get and we&#x27;ll honor it right away.</pre></details>
+</section>
+<section class='card'><h2>Preference check</h2>
+<p>Alex asked on Dec 8 to pause fundraising appeals and keep program updates. After the pause (clock 2026-12-09):</p>
+<table><tr><th>Draft</th><th>Purpose status</th><th>Outbox answer</th></tr><tr><td>Year-end fundraising appeal</td><td>paused</td><td><span class='tag no'>HTTP 409 refused: preference_paused</span></td></tr><tr><td>Program update (no ask)</td><td>opted_in</td><td><span class='tag ok'>HTTP 201 OB-0004</span></td></tr></table>
+<p><b>This is designed behavior, not an error.</b> The outbox refuses a paused purpose, so the year-end appeal never reaches Alex, while program updates still can.</p><p class='muted'>Server said: {&quot;suppressed&quot;: true, &quot;reason&quot;: &quot;preference_paused&quot;, &quot;detail&quot;: &quot;P-ALEX has fundraising_appeals paused since 2026-12-08T07:50:00-06:00 (email from Alex (AX-14)).&quot;, &quot;id&quot;: &quot;SX-0001&quot;, &quot;as_of&quot;: &quot;2026-12-09T09:00:00-06:00&quot;}</p></section>
+<section class='card'><h2>Clayton's digest</h2>
+<p><b>As of 2026-12-13</b> (end of day). Counts are read from <code>GET /org/activation?as_of=2026-12-13</code>, not recomputed. Total people: 84.</p>
+<div class='counts'>
+<div class='c'><b>14</b>Active</div>
+<div class='c'><b>2</b>Inactive</div>
+<div class='c'><b>65</b>Never activated</div>
+<div class='c'><b>1</b>Paused</div>
+<div class='c'><b>2</b>Withdrawn</div>
+</div><p class='muted'>Definition (from the endpoint): active: a contribution in the last 45 days; inactive: contributed before but not in the last 45 days; never_activated: no contribution yet; paused and withdrawn come from the signup. Contributions are checked-in shifts (volunteer_shifts.csv) plus task_completions.csv.</p>
+<p class='muted'>Check: the displayed counts equal the endpoint's counts (asserted in the script).</p>
+<h2 style='margin-top:20px'>Exceptions that need a person</h2>
+<table><tr><th>Who</th><th>Why</th><th>Who should step in</th><th>Found by</th></tr>
+<tr><td>SU-0004 Camila Owens</td><td>No reply in 96 days</td><td>General Operations Lead</td><td><span class='tag'>derived</span></td></tr>
+<tr><td>SU-0007 Quinn Duarte</td><td>Volunteer agreement unsigned for 91 days</td><td>General Operations Lead (friendly reminder)</td><td><span class='tag'>derived</span></td></tr>
+<tr><td>SU-0008 Hannah Lopez</td><td>Volunteer agreement unsigned for 88 days</td><td>General Operations Lead (friendly reminder)</td><td><span class='tag'>derived</span></td></tr>
+<tr><td>SU-0009 Dana Okafor</td><td>No reply in 90 days; same email as SU-0038 (capitalisation differs), likely the same person who wrote twice</td><td>General Operations Lead (merge the two, then reply once)</td><td><span class='tag'>derived</span></td></tr>
+<tr><td>SU-0011 Ximena Sullivan</td><td>Volunteer agreement unsigned for 84 days</td><td>General Operations Lead (friendly reminder)</td><td><span class='tag'>derived</span></td></tr>
+<tr><td>SU-0014 Minh Vasquez</td><td>Volunteer agreement unsigned for 79 days</td><td>General Operations Lead (friendly reminder)</td><td><span class='tag'>derived</span></td></tr>
+<tr><td>SU-0016 Zoe Johnson</td><td>No reply in 82 days</td><td>General Operations Lead</td><td><span class='tag'>derived</span></td></tr>
+<tr><td>SU-0020 Riley Vega</td><td>No reply in 73 days</td><td>General Operations Lead</td><td><span class='tag'>derived</span></td></tr>
+<tr><td>SU-0021 Nadia Flores</td><td>Volunteer agreement unsigned for 62 days</td><td>General Operations Lead (friendly reminder)</td><td><span class='tag'>derived</span></td></tr>
+<tr><td>SU-0022 Arjun Edwards</td><td>Task offered 2026-10-15, not done, no follow-up (59 days)</td><td>General Operations Lead (follow up; ask if the task still fits)</td><td><span class='tag'>derived</span></td></tr>
+<tr><td>SU-0025 Priya Moore</td><td>No reply in 61 days</td><td>General Operations Lead</td><td><span class='tag'>derived</span></td></tr>
+<tr><td>SU-0027 Ximena Hernandez</td><td>Volunteer agreement unsigned for 56 days</td><td>General Operations Lead (friendly reminder)</td><td><span class='tag'>derived</span></td></tr>
+<tr><td>SU-0029 Xavier Underwood</td><td>Volunteer agreement unsigned for 45 days</td><td>General Operations Lead (friendly reminder)</td><td><span class='tag'>derived</span></td></tr>
+<tr><td>SU-0030 Emerson Lopez</td><td>Volunteer agreement unsigned for 56 days</td><td>General Operations Lead (friendly reminder)</td><td><span class='tag'>derived</span></td></tr>
+<tr><td>SU-0033 Imani Zamora</td><td>No reply in 54 days</td><td>General Operations Lead</td><td><span class='tag'>derived</span></td></tr>
+<tr><td>SU-0037 Taylor Patel</td><td>Volunteer agreement unsigned for 36 days</td><td>General Operations Lead (friendly reminder)</td><td><span class='tag'>derived</span></td></tr>
+<tr><td>SU-0038 Dana Okafor</td><td>No reply in 48 days; same email as SU-0009 (capitalisation differs), likely the same person who wrote twice</td><td>General Operations Lead (merge the two, then reply once)</td><td><span class='tag'>derived</span></td></tr>
+<tr><td>SU-0039 Valentina Abbott</td><td>No reply in 46 days</td><td>General Operations Lead</td><td><span class='tag'>derived</span></td></tr>
+<tr><td>SU-0042 Kit Delgado</td><td>Can only do remote tasks; was offered an in-person shift</td><td>General Operations Lead (offer a 15-30 min remote task)</td><td><span class='tag'>derived</span></td></tr>
+<tr><td>SU-0043 Keisha Moore</td><td>Task offered 2026-11-14, not done, no follow-up (29 days)</td><td>General Operations Lead (follow up; ask if the task still fits)</td><td><span class='tag'>derived</span></td></tr>
+<tr><td>SU-0044 Rosalind Teague</td><td>No reply in 38 days</td><td>General Operations Lead</td><td><span class='tag'>derived</span></td></tr>
+<tr><td></td><td>Business owner asking to partner; not a volunteer placement</td><td>CRO (Chief Revenue Officer)</td><td><span class='tag'>derived from form box + README routing</span></td></tr>
+<tr><td>SU-0045 Noor Abbott</td><td>Agreement signed 2026-11-18 but workspace invite never sent</td><td>General Operations Lead (send the invite by hand; the automatic one missed)</td><td><span class='tag'>derived</span></td></tr>
+<tr><td>SU-0047 Marisol Quintero</td><td>Volunteer agreement unsigned for 33 days</td><td>General Operations Lead (friendly reminder)</td><td><span class='tag'>derived</span></td></tr>
+<tr><td></td><td>Wrote in Spanish; the reply went out in English</td><td>A Spanish-speaking lead (CMO owns translation)</td><td><span class='tag'>derived (stop-word heuristic)</span></td></tr>
+<tr><td>SU-0049 Vera Ramos</td><td>Volunteer agreement unsigned for 27 days</td><td>General Operations Lead (friendly reminder)</td><td><span class='tag'>derived</span></td></tr>
+<tr><td>SU-0050 Esme Nakamura</td><td>Volunteer agreement unsigned for 30 days</td><td>General Operations Lead (friendly reminder)</td><td><span class='tag'>derived</span></td></tr>
+<tr><td>SU-0051 Morgan Patel</td><td>Volunteer agreement unsigned for 25 days</td><td>General Operations Lead (friendly reminder)</td><td><span class='tag'>derived</span></td></tr>
+<tr><td>SU-0052 Ramon Owens</td><td>Volunteer agreement unsigned for 12 days</td><td>General Operations Lead (friendly reminder)</td><td><span class='tag'>derived</span></td></tr>
+<tr><td>SU-0053 Maya Martinez</td><td>Volunteer agreement unsigned for 27 days</td><td>General Operations Lead (friendly reminder)</td><td><span class='tag'>derived</span></td></tr>
+<tr><td>SU-0055 Bryce Zamora</td><td>Volunteer agreement unsigned for 21 days</td><td>General Operations Lead (friendly reminder)</td><td><span class='tag'>derived</span></td></tr>
+</table>
+<p class='muted'>Rules used: no reply = status new, no first reply, 14 or more days; offered but not done = 14 or more days; unsigned agreement = 12 or more days. Spanish and remote-only are text heuristics. People named in the data README and not found by the rules would be marked 'hard-coded from README'.</p></section>
+<p class='muted' style='text-align:center'>Fictional demonstration data. Nothing is sent.</p></main></body></html>
