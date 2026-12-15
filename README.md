@@ -1,6 +1,10 @@
+<img src="brand/qwell-logo.png" alt="QWELL" height="56">
+
 # Porchlight, by QWELL
 
 ### *We leave the light on for everyone who offers to help.*
+
+Built for **QWELL Community Foundation**, an Austin LGBTQIA+ nonprofit: *LGBTQIA+ solutions at the scale of our problems.*
 
 Track 1: Modern Organization Operations · HackathonTeamQwell
 
@@ -34,6 +38,8 @@ Discord: https://discord.gg/dDFWuqBM
 People still decide. Every message waits for a person's approval and is recorded in the mock outbox, never delivered. A possible crisis goes straight to a person, with no automated reply. Consent is tracked per purpose: Alex can pause fundraising appeals and keep getting program updates. Clayton gets one digest showing who's waiting and what needs him.
 
 Built as one central API on Postgres (`POST /v1/inbound`) with web, SMS (Twilio-format, never sends) and gift-notice entry points. AI cost: $0; all matching and parsing runs locally. All data is fictional. See [`SUBMISSION.md`](SUBMISSION.md) and [`api/README.md`](api/README.md).
+
+**Brand.** Porchlight uses QWELL's brand kit (`brand/BRAND.md`): the QWELL logo, Plus Jakarta Sans, ink `#24212B`, accent pink `#E44B7E`, quiet surface `#F5F1EC`, and the peach, butter and lilac glow from the GREATER app. Every message is written in QWELL's voice (warm, plain, direct, to one person), signed by the QWELL Community Foundation team, and carries an opt-out line.
 
 Run it locally:
 
