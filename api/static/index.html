@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QWELL Ops</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#24212B; --muted:rgba(36,33,43,.72); --pink:#E44B7E; --surface:#F5F1EC; --track:#E6E0D9; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:500 16px/24px "Plus Jakarta Sans", system-ui, sans-serif; color:var(--ink);
+         background:linear-gradient(180deg,#FAC1AC 0,#FFDC94 140px,#FAC1AC 280px,#D5AFE2 460px,#F5F1EC 700px) no-repeat, var(--surface); min-height:100vh; }
+  header { padding:20px 32px 0; display:flex; align-items:center; gap:14px; }
+  header img { height:36px; }
+  h1 { font-size:28px; line-height:36px; font-weight:800; margin:0; }
+  h2 { font-size:20px; line-height:28px; font-weight:800; margin:0 0 12px; }
+  nav { display:flex; gap:8px; padding:16px 32px; flex-wrap:wrap; }
+  nav button { background:rgba(255,255,255,.7); color:var(--ink); }
+  nav button.on { background:var(--ink); color:#fff; }
+  main { padding:0 32px 48px; max-width:1240px; }
+  .card { background:#fff; border-radius:16px; padding:20px; margin-bottom:16px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px 16px; }
+  .grid2 .full { grid-column:1/-1; }
+  label { display:block; font:600 14px/20px inherit; font-family:inherit; color:var(--muted); margin-bottom:4px; }
+  input, textarea, select { font:inherit; color:var(--ink); background:var(--surface); border:1px solid var(--track); border-radius:8px; padding:8px 12px; width:100%; }
+  textarea { min-height:80px; resize:vertical; }
+  button { font-family:inherit; font-weight:700; font-size:15px; border:0; border-radius:999px; padding:9px 16px; cursor:pointer; background:var(--ink); color:#fff; }
+  button.pink { background:var(--pink); } button.ghost { background:var(--surface); color:var(--ink); border:1px solid var(--track); }
+  .checks { display:flex; flex-wrap:wrap; gap:8px; }
+  .checks label { display:flex; align-items:center; gap:6px; background:var(--surface); padding:6px 12px; border-radius:999px; color:var(--ink); margin:0; cursor:pointer; }
+  .checks input { width:auto; }
+  .row { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  .muted { color:var(--muted); font-size:14px; }
+  .chip { display:inline-block; font-size:13px; font-weight:700; padding:2px 10px; border-radius:999px; background:var(--surface); white-space:nowrap; }
+  .chip.urgent, .chip.crisis { background:#C8302A; color:#fff; } .chip.opted_out, .chip.duplicate { background:var(--pink); color:#fff; }
+  .chip.paused { background:#FFDC94; } .chip.opted_in, .chip.approved { background:#D1C4EB; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th { text-align:left; color:var(--muted); font-weight:600; padding:8px; border-bottom:1px solid var(--track); }
+  td { padding:8px; border-bottom:1px solid var(--track); vertical-align:top; }
+  td:first-child, td button { white-space:nowrap; }
+  tr.urgent td { background:#FDECEC; }
+  .stats { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:16px; }
+  .stat { background:#fff; border-radius:12px; padding:12px 16px; min-width:150px; }
+  .stat b { display:block; font-size:26px; line-height:32px; font-weight:800; } .stat span { font-size:14px; color:var(--muted); font-weight:600; }
+  .result { background:var(--surface); border-radius:12px; padding:12px; margin-top:12px; font-size:14px; white-space:pre-wrap; display:none; }
+  /* phone */
+  .phonewrap { display:grid; grid-template-columns:340px 1fr; gap:20px; }
+  .phone { background:var(--ink); border-radius:36px; padding:14px; height:600px; display:flex; flex-direction:column; }
+  .screen { background:#fff; border-radius:26px; flex:1; display:flex; flex-direction:column; overflow:hidden; }
+  .screen .top { text-align:center; padding:12px; font-weight:800; border-bottom:1px solid var(--track); }
+  .screen .top small { display:block; font-weight:600; color:var(--muted); font-size:12px; }
+  .thread { flex:1; overflow-y:auto; padding:12px; display:flex; flex-direction:column; gap:8px; }
+  .bubble { max-width:80%; padding:8px 12px; border-radius:18px; font-size:14px; line-height:20px; }
+  .bubble.me { align-self:flex-end; background:var(--pink); color:#fff; border-bottom-right-radius:4px; }
+  .bubble.sys { align-self:center; background:var(--surface); color:var(--muted); font-size:12px; text-align:center; max-width:95%; }
+  .compose { display:flex; gap:6px; padding:8px; border-top:1px solid var(--track); }
+  .compose input { border-radius:999px; }
+  .alert { background:#FDECEC; border-left:4px solid #C8302A; padding:10px 12px; border-radius:8px; font-size:14px; }
+  #toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; padding:10px 18px; border-radius:999px; display:none; z-index:9; }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<header><img src="/logo" alt="QWELL" onerror="this.remove()"><h1>QWELL Ops</h1></header>
+<nav>
+  <button data-tab="signup" class="on">Volunteer signup</button>
+  <button data-tab="sms">Text QWELL</button>
+  <button data-tab="gift">Gift notice</button>
+  <button data-tab="ops">Ops dashboard</button>
+</nav>
+<main>
+
+<!-- SIGNUP -->
+<section id="tab-signup">
+  <div class="card">
+    <h2>Offer to help QWELL</h2>
+    <p class="muted" style="margin-top:-8px">Tell us a little about you. A person on our team reads every signup and writes back.</p>
+    <form id="signupForm" class="grid2" onsubmit="submitSignup(event)">
+      <div><label>First name *</label><input name="first_name" required></div>
+      <div><label>Last name</label><input name="last_name"></div>
+      <div><label>Pronouns (optional)</label><input name="pronouns" placeholder="e.g. they/them"></div>
+      <div><label>Zip</label><input name="zip"></div>
+      <div><label>Email</label><input name="email" type="email"></div>
+      <div><label>Phone</label><input name="phone"></div>
+      <div class="full"><label>How would you like to help?</label>
+        <div class="checks">
+          <label><input type="checkbox" name="how_to_help" value="Volunteer" checked>Volunteer</label>
+          <label><input type="checkbox" name="how_to_help" value="Events">Events</label>
+          <label><input type="checkbox" name="how_to_help" value="Skills-based">Use my skills</label>
+          <label><input type="checkbox" name="how_to_help" value="Join the mailing list">Mailing list</label>
+        </div></div>
+      <div class="full"><label>What are you good at?</label><input name="skills" placeholder="Editing, design, Spanish, spreadsheets…"></div>
+      <div><label>How much time do you have?</label><input name="availability" placeholder="About 40 minutes a week"></div>
+      <div><label>What causes matter to you?</label><input name="interests"></div>
+      <div><label>Anything we should know about access?</label><input name="access_needs" placeholder="Step-free entrance, remote only…"></div>
+      <div><label>Preferred language</label><select name="language"><option value="en">English</option><option value="es">Español</option><option value="other">Other</option></select></div>
+      <div class="full"><label class="row" style="color:var(--ink)"><input type="checkbox" name="remote_only" style="width:auto"> I can only help remotely</label></div>
+      <div><label>Best way to reach you</label><select name="preferred_contact"><option value="email">Email</option><option value="text">Text</option></select></div>
+      <div class="full"><label>It's OK for QWELL to contact me about</label>
+        <div class="checks">
+          <label><input type="checkbox" name="ok" value="volunteer_asks" checked>Volunteer opportunities</label>
+          <label><input type="checkbox" name="ok" value="program_updates" checked>Program updates</label>
+          <label><input type="checkbox" name="ok" value="event_invites">Event invites</label>
+          <label><input type="checkbox" name="ok" value="fundraising_appeals">Fundraising appeals</label>
+        </div></div>
+      <div class="full row">
+        <button class="pink" type="submit">Send my signup</button>
+        <button class="ghost" type="button" onclick="fillAlex()">Fill as Alex (demo)</button>
+        <span class="muted">You can change these choices any time, or reply STOP.</span>
+      </div>
+    </form>
+    <div id="signupResult" class="result"></div>
+  </div>
+</section>
+
+<!-- SMS -->
+<section id="tab-sms" class="hidden">
+  <div class="phonewrap">
+    <div class="phone"><div class="screen">
+      <div class="top">QWELL <small>(512) 555-0100 · simulated, nothing is sent</small></div>
+      <div class="thread" id="thread"><div class="bubble sys">Texts go to the central API through the Twilio webhook adapter. Replies are drafted and approved by a person.</div></div>
+      <div class="compose"><input id="smsText" placeholder="Text message" onkeydown="if(event.key==='Enter')sendSms()"><button class="pink" onclick="sendSms()">Send</button></div>
+    </div></div>
+    <div class="card">
+      <h2>From phone</h2><p class="muted" style="margin-top:-8px">Default is Alex's number from the signup demo.</p>
+      <input id="smsFrom" value="+1 512-555-0142" style="max-width:260px">
+      <p class="muted">Try:</p>
+      <div class="row">
+        <button class="ghost" onclick="quick('New job, so I only have about 15 minutes a week now. Also please pause the fundraising emails, but keep the program updates coming!')">Alex: less time + pause fundraising</button>
+        <button class="ghost" onclick="quick('Hi! I saw the signup on your site, can I help with events?')">Ask to help</button>
+        <button class="ghost" onclick="quick('I own a coffee shop on East 6th, could we partner?')">Business owner</button>
+        <button class="ghost" onclick="quick('STOP')">STOP</button>
+        <button class="ghost" onclick="quick('honestly I dont want to live anymore')">Crisis message</button>
+      </div>
+      <div id="smsResult" class="result"></div>
+    </div>
+  </div>
+</section>
+
+<!-- GIFT -->
+<section id="tab-gift" class="hidden">
+  <div class="card">
+    <h2>Paste a gift notice</h2>
+    <textarea id="giftText" placeholder="Dec 10, 2026. Juniper Circle gave $250 for volunteer training. Gift reference DEMO-017."></textarea>
+    <div class="row" style="margin-top:12px">
+      <button class="pink" onclick="sendGift()">Record notice</button>
+      <button class="ghost" onclick="giftText.value='Dec 10, 2026. Juniper Circle gave $250 for volunteer training. Gift reference DEMO-017.'">Use demo notice</button>
+      <span class="muted">Parsed locally, $0 per gift. Approve in the Ops dashboard.</span>
+    </div>
+    <div id="giftResult" class="result"></div>
+  </div>
+</section>
+
+<!-- OPS -->
+<section id="tab-ops" class="hidden">
+  <div class="card" id="digest"></div>
+  <div class="stats" id="stats"></div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">Needs a person</h2>
+      <div class="row"><input id="who" placeholder="Your name" style="width:180px"><button class="ghost" onclick="loadOps()">Refresh</button></div></div>
+    <table style="margin-top:12px"><thead><tr><th>#</th><th>Priority</th><th>Kind</th><th>Person</th><th>What</th><th></th></tr></thead><tbody id="queue"></tbody></table>
+  </div>
+  <div class="card">
+    <h2>Drafts waiting for approval</h2>
+    <p class="muted" style="margin-top:-8px">Approving records the message in the mock outbox. Nothing is delivered. Messages to someone who opted out of that purpose are suppressed.</p>
+    <div id="drafts"></div>
+  </div>
+  <div class="card hidden" id="matchCard"></div>
+  <div class="card">
+    <h2>People</h2>
+    <table><thead><tr><th>Ref</th><th>Name</th><th>Contact</th><th>Skills</th><th>Min/week</th><th>Consent by purpose</th><th></th></tr></thead><tbody id="people"></tbody></table>
+  </div>
+  <div class="card">
+    <h2>Gifts</h2>
+    <table><thead><tr><th>#</th><th>Date</th><th>Donor</th><th>Amount</th><th>Purpose</th><th>Reference</th><th>Status</th><th></th></tr></thead><tbody id="gifts"></tbody></table>
+  </div>
+  <div class="row"><button class="ghost" onclick="resetAll()">Reset demo data</button></div>
+</section>
+</main>
+<div id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function toast(m){ const t=$("#toast"); t.textContent=m; t.style.display="block"; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display="none",3500); }
+async function api(path, body, form){
+  const opt = body===undefined ? {} : form
+    ? {method:"POST", body:new URLSearchParams(body)}
+    : {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)};
+  const r = await fetch(path, opt); const ct = r.headers.get("content-type")||"";
+  const d = ct.includes("json") ? await r.json() : await r.text();
+  if(!r.ok) toast((d && d.detail) ? (typeof d.detail==="string"?d.detail:"Check the form") : "Something went wrong");
+  return d;
+}
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on", x===b));
+  document.querySelectorAll("main > section").forEach(s=>s.classList.toggle("hidden", s.id!=="tab-"+b.dataset.tab));
+  if(b.dataset.tab==="ops") loadOps();
+  history.replaceState(null, "", "#"+b.dataset.tab);
+});
+const startTab = document.querySelector(`nav button[data-tab="${location.hash.slice(1)}"]`);
+if(startTab) startTab.click();
+function show(id, html){ const el=$(id); el.innerHTML=html; el.style.display="block"; }
+
+/* signup */
+function fillAlex(){
+  const f=$("#signupForm");
+  f.first_name.value="Alex"; f.last_name.value="Reyes"; f.pronouns.value="they/them"; f.email.value="alex.reyes@example.net"; f.phone.value="512-555-0142";
+  f.zip.value="78702"; f.skills.value="Editing and proofreading"; f.availability.value="About 40 minutes a week";
+  f.interests.value="Newsletters and community news";
+}
+async function submitSignup(e){
+  e.preventDefault(); const f=e.target, fd=new FormData(f);
+  const body = {first_name:fd.get("first_name"), last_name:fd.get("last_name")||null, pronouns:fd.get("pronouns")||null,
+    email:fd.get("email")||null, phone:fd.get("phone")||null, zip:fd.get("zip")||null, how_to_help:fd.getAll("how_to_help"),
+    skills:fd.get("skills")||null, availability:fd.get("availability")||null, interests:fd.get("interests")||null,
+    access_needs:fd.get("access_needs")||null, language:fd.get("language"), remote_only:!!fd.get("remote_only"),
+    preferred_contact:fd.get("preferred_contact"), ok_to_contact_for:fd.getAll("ok")};
+  const r = await api("/entry/web/signup", body); if(!r.person_id) return;
+  show("#signupResult", `<b>Thanks, ${esc(body.first_name)}. We got your signup.</b> A person on the QWELL team will write back soon with a first task that fits your time.\n\n`+
+    (r.welcome?.drafted ? `<b>Agent, even off shift:</b> drafted a personal welcome with a first task, <b>${esc(r.welcome.task)}</b>, because it ${esc(r.welcome.why)}. Waiting in Ops for a person to approve.\n` : r.welcome ? `<b>Agent:</b> no welcome drafted. ${esc(r.welcome.reason)}\n` : "")+
+    `<span class="muted">Behind the scenes: signup #${r.signup_id} · person ${r.person_id}${r.merged_with_existing?" · <b>matched an existing person and merged</b>":""}${r.review_ids?.length?` · ${r.review_ids.length} item(s) sent to a person`:""}</span>`);
+}
+
+/* sms */
+function bubble(text, cls){ const d=document.createElement("div"); d.className="bubble "+cls; d.textContent=text; $("#thread").appendChild(d); $("#thread").scrollTop=1e6; }
+function quick(t){ $("#smsText").value=t; sendSms(); }
+async function sendSms(){
+  const body=$("#smsText").value.trim(); if(!body) return; $("#smsText").value="";
+  bubble(body, "me");
+  const from=$("#smsFrom").value;
+  // Same path Twilio would use: form-encoded webhook. Then read what the pipeline decided.
+  await api("/entry/sms/twilio", {From:from, Body:body, MessageSid:"SIM"+Date.now()}, true);
+  const q = await api("/v1/review-queue"); const last = q.filter(x=>x.kind).sort((a,b)=>b.id-a.id)[0];
+  if(/^(stop|unsubscribe|cancel|end|quit|stopall)$/i.test(body)){
+    bubble("Opted out of every purpose. No reply is sent; a STOP confirmation would come from the carrier.", "sys");
+    show("#smsResult", "Recorded as an opt-out for all purposes.");
+  } else if(last && last.kind==="crisis"){
+    bubble("Handed to a person on the team right now. No automated reply.", "sys");
+    show("#smsResult", `<div class="alert"><b>Urgent: possible crisis.</b> Queue item #${last.id}. A team member responds personally.\n${esc(last.summary)}</div>`);
+  } else if(last){
+    bubble(/Updated:/.test(last.summary) ? "Got it. Your preferences are updated. A person will follow up." : "Received. A person will reply (draft goes through approval).", "sys");
+    show("#smsResult", `Queue item #${last.id} · ${esc(last.kind)}\n${esc(last.summary)}`);
+  }
+}
+
+/* gift */
+async function sendGift(){
+  const text=$("#giftText").value.trim(); if(!text) return toast("Paste a notice first.");
+  const r = await api("/entry/gift-notice", {text}); if(!r.gift_id) return;
+  const f=r.fields;
+  show("#giftResult", (r.duplicate_of ? `<div class="alert"><b>Duplicate.</b> Same as gift #${r.duplicate_of}. Left out of totals and gets no thank-you.</div>\n` : "<b>Recorded. Waiting for approval.</b>\n") +
+    `Date: ${esc(f.date)}\nDonor: ${esc(f.donor)}\nAmount: $${esc(f.amount)}\nPurpose: ${esc(f.purpose)||"—"}\nReference: ${esc(f.reference)}` +
+    (r.missing?.length ? `\nMissing: ${r.missing.join(", ")}` : ""));
+}
+
+/* ops */
+const chip = (s) => `<span class="chip ${esc(s)}">${esc(String(s).replace(/_/g," "))}</span>`;
+async function loadOps(){
+  const [q, p, g, d, dr, sent] = await Promise.all([api("/v1/review-queue"), api("/v1/people"), api("/v1/gifts"), api("/v1/digest"), api("/v1/messages?status=draft"), api("/v1/messages?status=recorded")]);
+  renderDigest(d); renderDrafts(dr, sent);
+  const urgent = q.filter(x=>x.priority==="urgent").length;
+  $("#stats").innerHTML = `<div class="stat"><span>Urgent</span><b style="color:${urgent?'#C8302A':'inherit'}">${urgent}</b></div>
+    <div class="stat"><span>Needs a person</span><b>${q.length}</b></div>
+    <div class="stat"><span>People</span><b>${p.length}</b></div>
+    <div class="stat"><span>Approved gifts</span><b>$${Number(g.approved_total).toLocaleString()}</b></div>`;
+  $("#queue").innerHTML = q.map(x=>`<tr class="${x.priority}"><td>${x.id}</td><td>${chip(x.priority)}</td><td>${chip(x.kind)}</td><td>${esc(x.person_ref||"—")}</td><td>${esc(x.summary)}</td>
+    <td><button class="ghost" onclick="resolve(${x.id})">Done</button></td></tr>`).join("") || `<tr><td colspan="6" class="muted">Nothing waiting.</td></tr>`;
+  $("#people").innerHTML = p.map(x=>`<tr><td>${esc(x.person_ref)}</td><td>${esc([x.first_name,x.last_name].filter(Boolean).join(" "))}${x.pronouns?` <span class="muted">(${esc(x.pronouns)})</span>`:""}</td>
+    <td>${esc(x.contacts||"")}</td><td>${esc(x.skills||"")}</td><td>${x.minutes_per_week??"—"}</td>
+    <td>${Object.entries(x.consents||{}).map(([k,v])=>`${chip(v)} <span class="muted">${esc(k.replace(/_/g," "))}</span>`).join("<br>")}</td>
+    <td><button class="pink" onclick="match('${esc(x.person_ref)}')">Match a task</button><div id="ot-${esc(x.person_ref)}" style="margin-top:6px"></div></td></tr>`).join("") || `<tr><td colspan="7" class="muted">No one yet.</td></tr>`;
+  p.forEach(async x => { const t = await api(`/v1/people/${x.person_ref}/open-tasks`); const el=document.getElementById("ot-"+x.person_ref);
+    if(el) el.innerHTML = t.map(o=>`<button class="ghost" style="margin-top:4px" onclick="done('${esc(x.person_ref)}','${esc(o)}')">${esc(o)} done ✓</button>`).join(""); });
+  $("#gifts").innerHTML = g.gifts.map(x=>`<tr><td>${x.id}</td><td>${esc(x.gift_date||"")}</td><td>${esc(x.donor_label||"")}</td><td>$${esc(x.amount||"")}</td><td>${esc(x.purpose||"")}</td><td>${esc(x.reference||"")}</td>
+    <td>${chip(x.status)}${x.duplicate_of?` <span class="muted">of #${x.duplicate_of}</span>`:""}</td>
+    <td>${x.status==="pending"?`<button class="pink" onclick="approveGift(${x.id})">Approve</button>`:esc(x.approved_by||"")}</td></tr>`).join("") || `<tr><td colspan="8" class="muted">No gifts yet.</td></tr>`;
+}
+function who(){ const w=$("#who").value.trim(); if(!w) toast("Add your name first."); return w; }
+async function resolve(id){ const w=who(); if(!w) return; await api(`/v1/review-queue/${id}/resolve`, {resolved_by:w}); loadOps(); }
+async function approveGift(id){ const w=who(); if(!w) return; await api(`/v1/gifts/${id}/approve`, {resolved_by:w}); loadOps(); }
+function renderDigest(d){
+  if(!d || !d.pipeline){ $("#digest").innerHTML = `<h2>Clayton's digest</h2><p class="muted">Start the mock API to see pipeline counts.</p>`; return; }
+  const pc=d.pipeline, np=Object.entries(d.needs_person||{});
+  $("#digest").innerHTML = `<h2>Clayton's digest <span class="muted" style="font-size:14px;font-weight:600">as of ${esc(d.as_of)} (scenario clock)</span></h2>
+   <p><b>Volunteer pipeline:</b> ${pc.active} active, ${pc.inactive} inactive, ${pc.never_activated} never activated, ${pc.paused} paused, ${pc.withdrawn} withdrawn. <span class="muted">(matches GET /org/activation)</span></p>
+   <p><b>This week here:</b> ${d.messages_recorded} message(s) approved and recorded, ${d.messages_suppressed} suppressed by preferences, ${d.drafts_waiting} draft(s) waiting, ${d.signups_without_reply} signup(s) with no reply yet. Gifts approved: ${d.gifts_approved.count} totalling $${Number(d.gifts_approved.total).toLocaleString()}.</p>
+   <p><b>Needs you:</b> ${d.urgent ? `<span class="chip urgent">${d.urgent} urgent</span> ` : ""}${np.length ? np.map(([k,n])=>`${n} ${esc(k.replace(/_/g," "))}`).join(", ") : "nothing right now."}</p>
+   <p><b>Next action:</b> ${d.urgent ? "Handle the urgent item first: a person responds, never the system." : d.drafts_waiting ? "Review the waiting drafts." : d.signups_without_reply ? "Match a first task for each signup without a reply." : "All caught up."}</p>`;
+}
+function renderDrafts(dr, sent){
+  $("#drafts").innerHTML = (dr.map(m=>`<div style="border:1px solid var(--track);border-radius:12px;padding:12px;margin-bottom:10px">
+     <div class="row" style="justify-content:space-between"><b>To ${esc(m.first_name)} (${esc(m.person_ref)}) · ${esc(m.channel)} · ${esc(m.to_addr)}</b>${chip(m.purpose)}</div>
+     ${m.subject?`<div class="muted">Subject: ${esc(m.subject)}</div>`:""}
+     <div class="muted">Why: ${esc(m.note||"")}</div>
+     <textarea id="draft-${m.id}" style="margin-top:8px;min-height:120px">${esc(m.body)}</textarea>
+     <div class="row" style="margin-top:8px"><button class="pink" onclick="approveMsg(${m.id})">Approve and record</button><button class="ghost" onclick="rejectMsg(${m.id})">Reject</button></div>
+   </div>`).join("") || `<p class="muted">No drafts waiting.</p>`) +
+   (sent.length ? `<p class="muted"><b>Recorded (not sent):</b> ${sent.map(m=>`#${m.id} to ${esc(m.first_name)} · ${esc(m.purpose)} · ${esc(m.outbox_id||"")} · by ${esc(m.approved_by)}`).join("<br>")}</p>` : "");
+}
+async function match(ref){
+  const d = await api(`/v1/people/${ref}/matches`); const c=$("#matchCard"); c.classList.remove("hidden");
+  c.innerHTML = `<div class="row" style="justify-content:space-between"><h2 style="margin:0">First task for ${esc(ref)}</h2><button class="ghost" onclick="matchCard.classList.add('hidden')">Close</button></div>
+    <p class="muted">${d.minutes_per_week ? `${d.minutes_per_week} minutes a week` : "Time not given"}${d.remote_only ? " · remote or access needs" : ""}</p>
+    ${d.note ? `<div class="alert">${esc(d.note)}</div>` : ""}
+    <table><thead><tr><th>Opening</th><th>Minutes</th><th>Why it fits</th><th></th></tr></thead><tbody>
+    ${d.matches.map(m=>`<tr><td><b>${esc(m.title)}</b><br><span class="muted">${esc(m.opp_id)} · due ${esc(m.due)}</span></td><td>${m.minutes_needed}</td><td>${esc(m.reason)}</td>
+      <td><button class="pink" onclick="offer('${esc(ref)}','${esc(m.opp_id)}')">Draft offer</button></td></tr>`).join("") || `<tr><td colspan="4" class="muted">No open tasks.</td></tr>`}</tbody></table>`;
+  c.scrollIntoView({behavior:"smooth"});
+}
+async function offer(ref, opp){ const r = await api(`/v1/people/${ref}/offer`, {opp_id:opp}); if(r.message_id){ toast("Draft ready for approval."); $("#matchCard").classList.add("hidden"); loadOps(); } }
+async function approveMsg(id){ const w=who(); if(!w) return;
+  const r = await api(`/v1/messages/${id}/approve`, {approved_by:w, body:$("#draft-"+id).value});
+  if(r.status) toast(r.status==="recorded" ? "Recorded in the outbox. Nothing was delivered." : "Suppressed: "+(r.reason||"preference")); loadOps(); }
+async function rejectMsg(id){ const w=who(); if(!w) return; await api(`/v1/messages/${id}/reject`, {approved_by:w}); loadOps(); }
+async function done(ref, opp){ const w=who(); if(!w) return;
+  const r = await api(`/v1/people/${ref}/complete`, {opp_id:opp, recorded_by:w});
+  if(r.recorded) toast(r.drafted ? "Recorded. A thank-you with a next step is waiting for approval." : "Recorded. "+(r.reason||"")); loadOps(); }
+async function resetAll(){ if(confirm("Clear all demo data?")){ await api("/v1/reset", {}); $("#thread").innerHTML=""; loadOps(); toast("Demo data cleared."); } }
+</script>
+</body>
+</html>
