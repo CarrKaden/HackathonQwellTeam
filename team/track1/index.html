@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QWELL volunteer operations, Track 1</title><style>
+:root{--bg:var(--background,#fff);--fg:var(--foreground,#1a1a1a);--mut:var(--muted-foreground,#6b7280);--bd:var(--border,#e2e2e2);--pri:var(--primary,#2f6fed)}
+*{box-sizing:border-box} body{margin:0;font:14px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--fg);background:var(--bg)}
+header{padding:12px 16px 0} h1{font-size:16px;margin:0} .n{color:var(--mut);font-size:12px;margin:2px 0 10px}
+nav{display:flex;gap:6px;padding:0 16px;flex-wrap:wrap}
+button{flex:1 1 180px;text-align:left;border:1px solid var(--bd);background:var(--bg);color:var(--fg);border-radius:8px;padding:8px 10px;cursor:pointer;font:inherit;font-weight:600}
+button small{display:block;font-weight:400;color:var(--mut);font-size:11.5px;margin-top:2px} button.on{border-color:var(--pri);box-shadow:inset 0 -3px 0 var(--pri)}
+iframe{display:none;width:100%;height:1500px;border:0;margin-top:8px} iframe.on{display:block}
+</style></head><body>
+<header><h1>QWELL volunteer operations: from signup to a reason to return</h1>
+<div class="n">Fictional demonstration data. Nothing is sent. A person approves every message.</div></header>
+<nav><button data-i="0" class="on">1. Gift notices<small>Paste a notice, approve it, export a CSV. A repeat is blocked.</small></button><button data-i="1" class="">2. Alex's weeks<small>Offer, time drop, follow-up, thanks, preference check.</small></button><button data-i="2" class="">3. Pipeline board<small>Clayton's digest: who is waiting on which step.</small></button><button data-i="3" class="">4. January measures<small>What QWELL measures to see if this helps.</small></button></nav><iframe src="gift-notice/index.html" title="1. Gift notices" class="on"></iframe><iframe src="alex-flow/report.html" title="2. Alex's weeks" class=""></iframe><iframe src="kanban/kanban.html" title="3. Pipeline board" class=""></iframe><iframe src="measures/measures.html" title="4. January measures" class=""></iframe>
+<script>
+var b=document.querySelectorAll('button'),f=document.querySelectorAll('iframe');
+b.forEach(function(x){x.addEventListener('click',function(){var i=+x.dataset.i;
+b.forEach(function(y,j){y.classList.toggle('on',i===j);f[j].classList.toggle('on',i===j)})})});
+</script></body></html>

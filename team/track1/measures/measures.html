@@ -1,0 +1,20 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>January measures</title><style>
+:root{--bg:var(--background,#fff);--fg:var(--foreground,#1a1a1a);--mut:var(--muted-foreground,#6b7280);--bd:var(--border,#e2e2e2)}
+body{margin:0;padding:16px;font:13px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--fg);background:var(--bg)}
+h1{font-size:16px;margin:0 0 4px} .n{color:var(--mut);font-size:12px;margin:0 0 12px}
+table{border-collapse:collapse;width:100%} th,td{text-align:left;vertical-align:top;border-top:1px solid var(--bd);padding:8px 10px}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);border-top:0} .v{font-weight:600;white-space:nowrap} .s{color:var(--mut)}
+.box{border:1px solid var(--bd);border-radius:8px;padding:10px 12px;margin-top:14px}
+</style></head><body>
+<h1>January measures, as of 2026-12-13</h1>
+<p class="n">Fictional demonstration data, not QWELL's real figures. Values come from baseline.json, computed from the pack's files. Planning estimates are labelled and unverified.</p>
+<table><tr><th>Measure</th><th>Value now</th><th>Definition</th><th>Note</th></tr><tr><td><b>Time to first useful action</b></td><td class=v>4 days (median)</td><td>Days from signup to the first reply, for website signups that got one (welcome_reply_on).</td><td class=s>Today in the data. In the Alex demo the first offer is drafted the same day as the signup, but a person still approves it, so it is a draft time, not a sent time.</td></tr><tr><td><b>Leadership minutes per 10 signups</b></td><td class=v>150 minutes (planning estimate)</td><td>Minutes leads spend per 10 website signups.</td><td class=s>Unverified: QWELL hasn&#x27;t timed this work. Measure it in the January pilot. The prototype&#x27;s claim is that most of those minutes become approvals of drafts, and the lead&#x27;s time goes to the exceptions on the board.</td></tr><tr><td><b>Share completing a first task within 7 days</b></td><td class=v>6.5% (5 of 77)</td><td>People who signed up at least 7 days before the as-of date (withdrawn excluded) whose first contribution came within 7 days.</td><td class=s>Today in the data. This is the main January measure.</td></tr><tr><td><b>Repeat contributions</b></td><td class=v>56.2% (9 of 16)</td><td>People with 2 or more contributions, out of people with at least 1.</td><td class=s>Today in the data.</td></tr><tr><td><b>Unassigned signups</b></td><td class=v>48 of 70</td><td>Website signups with status new or contacted that haven&#x27;t been offered a first task.</td><td class=s>Today in the data.</td></tr><tr><td><b>How often the lead had to step in</b></td><td class=v>135 touches across 82 people (1.65 per person)</td><td>Sum of lead_touches in onboarding_status.csv: replies, reminders, task offers and check-ins done by hand.</td><td class=s>Today in the data.</td></tr></table>
+<div class="box"><b>How to collect these in January without extra volunteer work.</b><br>
+Every measure above comes from files the process already writes: signups, onboarding status with dates, and the lead-touch count.
+For leadership minutes, the lead notes the minutes spent each time they step in. The board's "needs a person" count shows where.<br><br>
+<b>What would count as success after four weeks.</b> A higher share finishing a first task within 7 days than the
+6.5% above, fewer unassigned signups than 48 of 70, and
+fewer lead touches per person than 1.65. These are targets to set with QWELL, not results.</div>
+<p class="n">Other numbers from the same file: 25 minutes per signup by hand (estimate), and a median of 11 days from signup to a first task for the 16 people who did one.</p>
+</body></html>
