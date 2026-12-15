@@ -77,7 +77,10 @@ def approve_gift(gid: int, r: Approver):
 
 
 @app.post("/v1/reset", include_in_schema=False)
-def reset():
+def reset(request: Request):
+    # Visitors through the public Cloudflare tunnel can't wipe the demo; only this laptop can.
+    if request.headers.get("cf-connecting-ip"):
+        raise HTTPException(403, "Reset is only available on the presenter's laptop.")
     with db.conn() as c:
         c.execute("TRUNCATE completions, audit_log, review_queue, messages, gifts, inbound_events, signups, consents, contact_points, people RESTART IDENTITY CASCADE")
     try:
