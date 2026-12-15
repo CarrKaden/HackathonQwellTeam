@@ -38,6 +38,7 @@
   table { width:100%; border-collapse:collapse; font-size:14px; }
   th { text-align:left; color:var(--muted); font-weight:600; padding:8px; border-bottom:1px solid var(--track); }
   td { padding:8px; border-bottom:1px solid var(--track); vertical-align:top; }
+  td:first-child, td button { white-space:nowrap; }
   tr.urgent td { background:#FDECEC; }
   .stats { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:16px; }
   .stat { background:#fff; border-radius:12px; padding:12px 16px; min-width:150px; }
@@ -196,7 +197,10 @@ document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
   document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on", x===b));
   document.querySelectorAll("main > section").forEach(s=>s.classList.toggle("hidden", s.id!=="tab-"+b.dataset.tab));
   if(b.dataset.tab==="ops") loadOps();
+  history.replaceState(null, "", "#"+b.dataset.tab);
 });
+const startTab = document.querySelector(`nav button[data-tab="${location.hash.slice(1)}"]`);
+if(startTab) startTab.click();
 function show(id, html){ const el=$(id); el.innerHTML=html; el.style.display="block"; }
 
 /* signup */
