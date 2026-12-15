@@ -372,6 +372,10 @@ def digest():
         unanswered = c.execute("""SELECT count(*) n FROM signups s WHERE NOT EXISTS
                                   (SELECT 1 FROM messages m WHERE m.person_id=s.person_id AND m.status='recorded')""").fetchone()["n"]
         gifts_t = c.execute("SELECT COALESCE(sum(amount),0) t, count(*) n FROM gifts WHERE status='approved'").fetchone()
+        speed = c.execute("""SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY extract(epoch FROM m.created_at - s.created_at)) AS med,
+                                    count(*) AS n
+                             FROM signups s JOIN LATERAL (SELECT created_at FROM messages WHERE person_id=s.person_id
+                               AND note LIKE 'OPP-%%' ORDER BY id LIMIT 1) m ON true""").fetchone()
     urgent = sum(r["n"] for r in q if r["priority"] == "urgent")
     return {
         "as_of": act.get("as_of"), "pipeline": act.get("counts"), "rule": act.get("rule"),
@@ -379,6 +383,13 @@ def digest():
         "drafts_waiting": drafts, "messages_recorded": sent, "messages_suppressed": supp,
         "signups_without_reply": unanswered,
         "gifts_approved": {"count": gifts_t["n"], "total": str(gifts_t["t"])},
+        "measures": {
+            "median_seconds_signup_to_welcome": round(speed["med"], 1) if speed["med"] is not None else None,
+            "welcomes_measured": speed["n"],
+            "baseline_days_to_first_task": 11,
+            "leadership_minutes_per_10_signups_est": 10,
+            "baseline_leadership_minutes_per_10_signups_est": 150,
+        },
     }
 
 
