@@ -79,7 +79,7 @@ def approve_gift(gid: int, r: Approver):
 @app.post("/v1/reset", include_in_schema=False)
 def reset():
     with db.conn() as c:
-        c.execute("TRUNCATE audit_log, review_queue, messages, gifts, inbound_events, signups, consents, contact_points, people RESTART IDENTITY CASCADE")
+        c.execute("TRUNCATE completions, audit_log, review_queue, messages, gifts, inbound_events, signups, consents, contact_points, people RESTART IDENTITY CASCADE")
     try:
         mock("POST", "/outbox/reset", {})
     except HTTPException:
@@ -131,7 +131,11 @@ def web_signup(s: WebSignup):
     ev = Inbound(channel="web", kind="signup", fields=fields,
                  sender=Sender(first_name=s.first_name, last_name=s.last_name, email=s.email, phone=s.phone))
     with db.conn() as c:
-        return handle(c, ev)
+        r = handle(c, ev)
+        ref = c.execute("SELECT person_ref FROM people WHERE id=%s", (r.get("person_id"),)).fetchone() if r.get("person_id") else None
+    if r.get("handled_as") == "signup_recorded" and ref:
+        r["welcome"] = auto_welcome(ref["person_ref"])
+    return r
 
 
 @app.post("/entry/sms/twilio")
@@ -249,9 +253,13 @@ def matches(ref: str):
     stems = {w[:5] for w in words if len(w) > 3}
     mins = s.get("minutes_per_week")
     need_remote = bool(s.get("remote_only")) or bool(s.get("access_needs"))
+    with db.conn() as c:
+        done = {r["opp_id"] for r in c.execute("SELECT opp_id FROM completions c JOIN people p ON p.id=c.person_id WHERE p.person_ref=%s", (ref,)).fetchall()}
+        offered = {(r["note"] or "").split(":")[0] for r in c.execute(
+            "SELECT note FROM messages m JOIN people p ON p.id=m.person_id WHERE p.person_ref=%s AND m.status IN ('draft','recorded')", (ref,)).fetchall()}
     out = []
     for o in opps:
-        if o.get("status") != "open":
+        if o.get("status") != "open" or o["opp_id"] in done:
             continue
         reasons, score = [], 0
         hit = [k for k in o["skills"].split(";") if k[:5] in stems]
@@ -369,3 +377,80 @@ def digest():
         "signups_without_reply": unanswered,
         "gifts_approved": {"count": gifts_t["n"], "total": str(gifts_t["t"])},
     }
+
+
+
+def auto_welcome(ref):
+    """Runs on every signup, on or off shift: a personal welcome with the best-fitting
+    first task, drafted for a person to approve. Never sent automatically."""
+    try:
+        m = matches(ref)
+    except HTTPException as e:
+        return {"drafted": False, "reason": e.detail}
+    fit = [x for x in m["matches"] if not m["minutes_per_week"] or x["minutes_needed"] <= m["minutes_per_week"]]
+    if not fit:
+        return {"drafted": False, "reason": m.get("note") or "No open task fits yet; queued for the ops lead."}
+    try:
+        r = offer(ref, Offer(opp_id=fit[0]["opp_id"]))
+    except HTTPException as e:
+        return {"drafted": False, "reason": e.detail}
+    return {"drafted": True, "message_id": r["message_id"], "task": fit[0]["title"], "why": fit[0]["reason"]}
+
+
+class Complete(BaseModel):
+    opp_id: str
+    recorded_by: str
+
+
+@app.post("/v1/people/{ref}/complete")
+def complete(ref: str, body: Complete):
+    """A finished task: record it, thank them for exactly that, and offer a next step
+    that fits their time now. That's the reason to come back."""
+    _, opps = mock("GET", "/org/opportunities")
+    o = next((x for x in opps if x["opp_id"] == body.opp_id), {"title": body.opp_id})
+    with db.conn() as c:
+        p = person_or_404(c, ref)
+        c.execute("INSERT INTO completions (person_id, opp_id, title, recorded_by) VALUES (%s,%s,%s,%s)",
+                  (p["id"], body.opp_id, o["title"], body.recorded_by))
+        c.execute("UPDATE signups SET status='active' WHERE id=(SELECT max(id) FROM signups WHERE person_id=%s)", (p["id"],))
+        db.audit(c, body.recorded_by, "task_completed", person=ref, opp=body.opp_id)
+    nxt = matches(ref)
+    mins = nxt["minutes_per_week"]
+    fit = [x for x in nxt["matches"] if not mins or x["minutes_needed"] <= mins]
+    if fit:
+        step = (f"If you'd like another, here's one that fits your {mins} minutes a week: {fit[0]['title'].lower()} "
+                f"({fit[0]['minutes_needed']} minutes). Just reply yes." if mins else
+                f"If you'd like another, here's one: {fit[0]['title'].lower()}. Just reply yes.")
+        note = f"{fit[0]['opp_id']}: next step after {body.opp_id}"
+    else:
+        step = (f"We know your time is tight right now ({mins} minutes a week), so no pressure. "
+                f"We'll save a small task for you and check in next month." if mins else
+                "We'll be in touch when the next task comes up.")
+        note = f"thanks for {body.opp_id}; no fitting next task yet"
+    with db.conn() as c:
+        p = person_or_404(c, ref)
+        cons = c.execute("SELECT status FROM consents WHERE person_id=%s AND purpose='volunteer_asks'", (p["id"],)).fetchone()
+        if not cons or cons["status"] != "opted_in":
+            return {"recorded": True, "drafted": False, "reason": "volunteer asks not agreed; no follow-up drafted"}
+        to = c.execute("SELECT value_raw FROM contact_points WHERE person_id=%s ORDER BY (kind='email') DESC", (p["id"],)).fetchone()
+        text = (f"Hi {p['first_name']}, thank you for doing \"{o['title']}\". It's done, and it helped. {step}\n\n"
+                f"From the QWELL Community Foundation team. {OPT_OUT_LINE}")
+        mid = c.execute("""INSERT INTO messages (person_id, channel, purpose, to_addr, subject, body, note)
+                           VALUES (%s,'email','volunteer_asks',%s,%s,%s,%s) RETURNING id""",
+                        (p["id"], to["value_raw"], f"Thank you, {p['first_name']}", text, note)).fetchone()["id"]
+    return {"recorded": True, "drafted": True, "message_id": mid, "body": text}
+
+
+@app.get("/v1/people/{ref}/open-tasks")
+def open_tasks(ref: str):
+    """Tasks offered and approved but not yet marked done."""
+    with db.conn() as c:
+        rows = c.execute("""SELECT m.note FROM messages m JOIN people p ON p.id=m.person_id
+                            WHERE p.person_ref=%s AND m.status='recorded' AND m.note LIKE 'OPP-%%'""", (ref,)).fetchall()
+        done = {r["opp_id"] for r in c.execute("SELECT opp_id FROM completions c JOIN people p ON p.id=c.person_id WHERE p.person_ref=%s", (ref,)).fetchall()}
+    ids = []
+    for r in rows:
+        i = r["note"].split(":")[0]
+        if i not in done and i not in ids:
+            ids.append(i)
+    return ids

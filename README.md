@@ -3,7 +3,20 @@
 **Live demo (event Wi-Fi only): http://10.96.161.215:8900**
 Tabs: [Volunteer signup](http://10.96.161.215:8900/#signup) · [Text QWELL](http://10.96.161.215:8900/#sms) · [Gift notice](http://10.96.161.215:8900/#gift) · [Ops dashboard](http://10.96.161.215:8900/#ops)
 
-One central API on Postgres (`POST /v1/inbound`) with web, SMS (Twilio-format, never sends) and gift-notice entry points, a crisis screen that hands off to a person, consent per purpose, first-task matching, draft approval into the mock outbox, and a digest for the Executive Director. All data is fictional. See [`SUBMISSION.md`](SUBMISSION.md) and [`api/README.md`](api/README.md).
+> **How might we give everyone who offers to help a personal welcome, a first task that fits and a reason to come back, even when the operations lead is off shift?**
+
+**The goal: unblock QWELL's volunteer pipeline.** Today 65 of 84 people who offered to help have never contributed, 14 website signups never got a reply, and a first task took a median of 11 days.
+
+| The ask | What QWELL Ops does |
+| --- | --- |
+| A personal welcome | The moment someone signs up (web or text), the agent drafts a welcome by name, in QWELL's voice. |
+| A first task that fits | It picks an open task from their skills, minutes per week and remote or access needs, and says why: "uses your editing skills, takes about 30 minutes, inside your 40 a week, you can do it from home". |
+| A reason to come back | When a task is marked done, it drafts a thank-you for exactly that task and a next step sized to the time they have *now*. |
+| Even when the ops lead is off shift | All of this is drafted automatically, around the clock. The lead comes back to drafts ready to approve, not a pile of unanswered signups. |
+
+People still decide. Every message waits for a person's approval and is recorded in the mock outbox, never delivered. A possible crisis goes straight to a person, with no automated reply. Consent is tracked per purpose: Alex can pause fundraising appeals and keep getting program updates. Clayton gets one digest showing who's waiting and what needs him.
+
+Built as one central API on Postgres (`POST /v1/inbound`) with web, SMS (Twilio-format, never sends) and gift-notice entry points. AI cost: $0; all matching and parsing runs locally. All data is fictional. See [`SUBMISSION.md`](SUBMISSION.md) and [`api/README.md`](api/README.md).
 
 Run it locally:
 

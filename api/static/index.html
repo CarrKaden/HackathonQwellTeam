@@ -219,6 +219,7 @@ async function submitSignup(e){
     preferred_contact:fd.get("preferred_contact"), ok_to_contact_for:fd.getAll("ok")};
   const r = await api("/entry/web/signup", body); if(!r.person_id) return;
   show("#signupResult", `<b>Thanks, ${esc(body.first_name)}. We got your signup.</b> A person on the QWELL team will write back soon with a first task that fits your time.\n\n`+
+    (r.welcome?.drafted ? `<b>Agent, even off shift:</b> drafted a personal welcome with a first task, <b>${esc(r.welcome.task)}</b>, because it ${esc(r.welcome.why)}. Waiting in Ops for a person to approve.\n` : r.welcome ? `<b>Agent:</b> no welcome drafted. ${esc(r.welcome.reason)}\n` : "")+
     `<span class="muted">Behind the scenes: signup #${r.signup_id} · person ${r.person_id}${r.merged_with_existing?" · <b>matched an existing person and merged</b>":""}${r.review_ids?.length?` · ${r.review_ids.length} item(s) sent to a person`:""}</span>`);
 }
 
@@ -269,7 +270,9 @@ async function loadOps(){
   $("#people").innerHTML = p.map(x=>`<tr><td>${esc(x.person_ref)}</td><td>${esc([x.first_name,x.last_name].filter(Boolean).join(" "))}${x.pronouns?` <span class="muted">(${esc(x.pronouns)})</span>`:""}</td>
     <td>${esc(x.contacts||"")}</td><td>${esc(x.skills||"")}</td><td>${x.minutes_per_week??"—"}</td>
     <td>${Object.entries(x.consents||{}).map(([k,v])=>`${chip(v)} <span class="muted">${esc(k.replace(/_/g," "))}</span>`).join("<br>")}</td>
-    <td><button class="pink" onclick="match('${esc(x.person_ref)}')">Match a task</button></td></tr>`).join("") || `<tr><td colspan="7" class="muted">No one yet.</td></tr>`;
+    <td><button class="pink" onclick="match('${esc(x.person_ref)}')">Match a task</button><div id="ot-${esc(x.person_ref)}" style="margin-top:6px"></div></td></tr>`).join("") || `<tr><td colspan="7" class="muted">No one yet.</td></tr>`;
+  p.forEach(async x => { const t = await api(`/v1/people/${x.person_ref}/open-tasks`); const el=document.getElementById("ot-"+x.person_ref);
+    if(el) el.innerHTML = t.map(o=>`<button class="ghost" style="margin-top:4px" onclick="done('${esc(x.person_ref)}','${esc(o)}')">${esc(o)} done ✓</button>`).join(""); });
   $("#gifts").innerHTML = g.gifts.map(x=>`<tr><td>${x.id}</td><td>${esc(x.gift_date||"")}</td><td>${esc(x.donor_label||"")}</td><td>$${esc(x.amount||"")}</td><td>${esc(x.purpose||"")}</td><td>${esc(x.reference||"")}</td>
     <td>${chip(x.status)}${x.duplicate_of?` <span class="muted">of #${x.duplicate_of}</span>`:""}</td>
     <td>${x.status==="pending"?`<button class="pink" onclick="approveGift(${x.id})">Approve</button>`:esc(x.approved_by||"")}</td></tr>`).join("") || `<tr><td colspan="8" class="muted">No gifts yet.</td></tr>`;
@@ -311,6 +314,9 @@ async function approveMsg(id){ const w=who(); if(!w) return;
   const r = await api(`/v1/messages/${id}/approve`, {approved_by:w, body:$("#draft-"+id).value});
   if(r.status) toast(r.status==="recorded" ? "Recorded in the outbox. Nothing was delivered." : "Suppressed: "+(r.reason||"preference")); loadOps(); }
 async function rejectMsg(id){ const w=who(); if(!w) return; await api(`/v1/messages/${id}/reject`, {approved_by:w}); loadOps(); }
+async function done(ref, opp){ const w=who(); if(!w) return;
+  const r = await api(`/v1/people/${ref}/complete`, {opp_id:opp, recorded_by:w});
+  if(r.recorded) toast(r.drafted ? "Recorded. A thank-you with a next step is waiting for approval." : "Recorded. "+(r.reason||"")); loadOps(); }
 async function resetAll(){ if(confirm("Clear all demo data?")){ await api("/v1/reset", {}); $("#thread").innerHTML=""; loadOps(); toast("Demo data cleared."); } }
 </script>
 </body>

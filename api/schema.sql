@@ -116,3 +116,13 @@ CREATE TABLE IF NOT EXISTS audit_log (
   action  TEXT,
   detail  JSONB
 );
+
+-- Finished tasks: the record behind "thank you" and "here's a next step".
+CREATE TABLE IF NOT EXISTS completions (
+  id           SERIAL PRIMARY KEY,
+  person_id    INT REFERENCES people(id) ON DELETE CASCADE,
+  opp_id       TEXT,
+  title        TEXT,
+  recorded_by  TEXT,
+  completed_at TIMESTAMPTZ DEFAULT now()
+);
