@@ -5,7 +5,7 @@
 - Team name: HackathonQwellTeam
 - Team members: CarrKaden
 - Track: Modern Organization Operations
-- How far we got: the minimum demo (gift log) works end to end. From the full brief, we built the central intake API on Postgres: web, SMS (Twilio-format) and gift-notice entry points, person de-duplication, consent per purpose, a crisis screen and a review queue. Not yet built: task matching for Alex, approving drafts into the outbox, and Clayton's weekly digest.
+- How far we got: the minimum demo (gift log) works end to end. From the full brief, we built the central intake API on Postgres: web, SMS (Twilio-format) and gift-notice entry points, person de-duplication, consent per purpose, a crisis screen and a review queue. Also built: first-task matching with a stated reason, re-matching when Alex's time drops, per-purpose pause from a text in Alex's own words, approved drafts recorded in the mock outbox (suppressed when consent is missing), and Clayton's digest with counts from GET /org/activation.
 - The QWELL user named in the brief: the General Operations Lead, with the Executive Director reading the review queue.
 
 **Summary.** QWELL Ops gives the operations lead one place where every offer to help and every gift notice lands, whatever channel it came through. A pasted gift notice becomes a checked, approved finance record with a thank-you draft, and a repeat of the same notice is caught before it can double-count. Website signups and texts flow through one pipeline. That pipeline spots the same person twice, records what they agreed to be contacted about, honors STOP, and puts anything that needs a person (a possible crisis, a duplicate, access needs, a business owner who belongs with the CRO) in one review queue, urgent items first.
@@ -21,7 +21,9 @@
   5. A text arrives through the Twilio webhook. It's queued for a reply, and no text is sent.
   6. A text with crisis language goes to the top of the review queue as urgent, with the crisis resources, and gets no automated reply.
   7. A text saying STOP opts that person out of every purpose.
-  8. `GET /v1/review-queue` shows the Executive Director what needs a person, urgent first.
+  8. Ops dashboard → People → **Match a task** for Alex: "Proofread the December newsletter" because it "uses your editing skills, takes about 30 minutes, inside your 40 a week, you can do it from home". Draft the offer, edit it, approve: it's recorded in the mock outbox (`recorded_not_sent`).
+  9. Text QWELL → "Alex: less time + pause fundraising". Alex's time drops 40 → 15 minutes a week, fundraising appeals are paused, and program updates stay on. Match again: the 30-minute tasks are now marked "more than your 15 a week", with a note to offer a smaller piece.
+  10. Clayton's digest at the top of the Ops dashboard: pipeline counts from `GET /org/activation`, messages recorded and suppressed, drafts waiting, what needs a person, and the next action.
 - Planted cases handled: the duplicate gift notice; the same person signing up twice with differently capitalized emails (the `SU-0009`/`SU-0038` pattern); a crisis message; an opt-out; access needs and business owners routed to a person.
 - Scorer output: Track 1 has no scorer.
 - What is simulated: all sending (the Twilio adapter returns empty TwiML; nothing is delivered), and all data is fictional.

@@ -80,6 +80,10 @@ def approve_gift(gid: int, r: Approver):
 def reset():
     with db.conn() as c:
         c.execute("TRUNCATE audit_log, review_queue, messages, gifts, inbound_events, signups, consents, contact_points, people RESTART IDENTITY CASCADE")
+    try:
+        mock("POST", "/outbox/reset", {})
+    except HTTPException:
+        pass
     return {"ok": True}
 
 
@@ -197,3 +201,171 @@ def gifts():
         rows = c.execute("SELECT * FROM gifts ORDER BY id").fetchall()
         total = c.execute("SELECT COALESCE(sum(amount),0) AS t FROM gifts WHERE status='approved'").fetchone()["t"]
         return {"gifts": rows, "approved_total": str(total)}
+
+
+# ---- Matching, drafts and the director's digest --------------------------
+
+import json as _json
+import os as _os
+import re as _re
+import urllib.error
+import urllib.request
+
+MOCK = _os.environ.get("MOCK_API", "http://127.0.0.1:8787")
+OPT_OUT_LINE = "Reply STOP to stop these messages, or tell us which ones you'd like to keep."
+
+
+def mock(method, path, body=None):
+    req = urllib.request.Request(MOCK + path, method=method,
+                                 data=_json.dumps(body).encode() if body is not None else None,
+                                 headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=5) as r:
+            return r.status, _json.loads(r.read() or b"{}")
+    except urllib.error.HTTPError as e:
+        return e.code, _json.loads(e.read() or b"{}")
+    except urllib.error.URLError:
+        raise HTTPException(503, "Mock API isn't running. Start: python mock-api/server.py")
+
+
+def latest_signup(c, pid):
+    return c.execute("SELECT * FROM signups WHERE person_id=%s ORDER BY id DESC LIMIT 1", (pid,)).fetchone()
+
+
+def person_or_404(c, ref):
+    p = c.execute("SELECT * FROM people WHERE person_ref=%s", (ref,)).fetchone()
+    if not p:
+        raise HTTPException(404, "No such person")
+    return p
+
+
+@app.get("/v1/people/{ref}/matches")
+def matches(ref: str):
+    with db.conn() as c:
+        p = person_or_404(c, ref)
+        s = latest_signup(c, p["id"]) or {}
+    _, opps = mock("GET", "/org/opportunities?status=open")
+    words = set(_re.findall(r"[a-z]+", ((s.get("skills") or "") + " " + (s.get("interests") or "")).lower()))
+    stems = {w[:5] for w in words if len(w) > 3}
+    mins = s.get("minutes_per_week")
+    need_remote = bool(s.get("remote_only")) or bool(s.get("access_needs"))
+    out = []
+    for o in opps:
+        if o.get("status") != "open":
+            continue
+        reasons, score = [], 0
+        hit = [k for k in o["skills"].split(";") if k[:5] in stems]
+        if hit:
+            score += 3 * len(hit)
+            reasons.append("uses your " + " and ".join(hit) + " skills")
+        if mins:
+            if o["minutes_needed"] <= mins:
+                score += 2
+                reasons.append(f"takes about {o['minutes_needed']} minutes, inside your {mins} a week")
+            else:
+                score -= 3
+                reasons.append(f"but needs {o['minutes_needed']} minutes, more than your {mins} a week")
+        if need_remote and not o["remote_ok"]:
+            continue
+        if o["remote_ok"]:
+            score += 1
+            reasons.append("you can do it from home")
+        out.append({**o, "score": score, "reason": ", ".join(reasons) or "an open task"})
+    out.sort(key=lambda x: -x["score"])
+    fits = [m for m in out if not mins or m["minutes_needed"] <= mins]
+    note = None if fits else f"No open task fits {mins} minutes a week yet. Offer a smaller piece, or check back when new openings post."
+    return {"person": ref, "note": note, "minutes_per_week": mins, "remote_only": need_remote, "matches": out[:3]}
+
+
+class Offer(BaseModel):
+    opp_id: str
+
+
+@app.post("/v1/people/{ref}/offer")
+def offer(ref: str, o: Offer):
+    m = next((x for x in matches(ref)["matches"] if x["opp_id"] == o.opp_id), None)
+    if not m:
+        raise HTTPException(404, "That opening isn't a current match")
+    with db.conn() as c:
+        p = person_or_404(c, ref)
+        cons = c.execute("SELECT status FROM consents WHERE person_id=%s AND purpose='volunteer_asks'", (p["id"],)).fetchone()
+        if not cons or cons["status"] != "opted_in":
+            raise HTTPException(409, f"{p['first_name']} hasn't agreed to volunteer asks ({cons['status'] if cons else 'no consent'}). No draft made.")
+        sms = p["preferred_contact"] == "text"
+        to = c.execute("SELECT value_raw FROM contact_points WHERE person_id=%s AND kind=%s",
+                       (p["id"], "phone" if sms else "email")).fetchone() or \
+            c.execute("SELECT value_raw FROM contact_points WHERE person_id=%s", (p["id"],)).fetchone()
+        body = (f"Hi {p['first_name']}, thank you for offering to help QWELL. {m['voice_cue']} "
+                f"We picked it because it {m['reason']}. Reply yes and it's yours, or tell us what would suit you better.\n\n"
+                f"From the QWELL Community Foundation team. {OPT_OUT_LINE}")
+        mid = c.execute("""INSERT INTO messages (person_id, channel, purpose, to_addr, subject, body, note)
+                           VALUES (%s,%s,'volunteer_asks',%s,%s,%s,%s) RETURNING id""",
+                        (p["id"], "sms" if sms else "email", to["value_raw"],
+                         None if sms else f"A first task for you: {m['title']}", body,
+                         f"{m['opp_id']}: {m['reason']}")).fetchone()["id"]
+        db.audit(c, "agent", "draft_offer", message_id=mid, opp=m["opp_id"])
+        return {"message_id": mid, "body": body}
+
+
+@app.get("/v1/messages")
+def messages(status: str = "draft"):
+    with db.conn() as c:
+        return c.execute("""SELECT m.*, p.person_ref, p.first_name FROM messages m JOIN people p ON p.id=m.person_id
+                            WHERE m.status=%s ORDER BY m.id DESC""", (status,)).fetchall()
+
+
+class Approve(BaseModel):
+    approved_by: str
+    body: Optional[str] = None
+
+
+@app.post("/v1/messages/{mid}/approve")
+def approve_message(mid: int, a: Approve):
+    with db.conn() as c:
+        m = c.execute("SELECT * FROM messages WHERE id=%s", (mid,)).fetchone()
+        if not m or m["status"] != "draft":
+            raise HTTPException(409, "Only drafts can be approved")
+        body = a.body or m["body"]
+        cons = c.execute("SELECT status FROM consents WHERE person_id=%s AND purpose=%s", (m["person_id"], m["purpose"])).fetchone()
+        if m["purpose"] != "direct_reply" and (not cons or cons["status"] != "opted_in"):
+            c.execute("UPDATE messages SET status='suppressed', approved_by=%s, note=%s WHERE id=%s",
+                      (a.approved_by, f"Our consent record says {cons['status'] if cons else 'none'} for {m['purpose']}", mid))
+            return {"status": "suppressed", "reason": f"{m['purpose']} is {cons['status'] if cons else 'not agreed'}"}
+        payload = {"to": m["to_addr"], "channel": m["channel"], "purpose": m["purpose"], "body": body}
+        if m["channel"] == "email":
+            payload["subject"] = m["subject"] or "A note from QWELL"
+        code, r = mock("POST", "/outbox", payload)
+        status = "recorded" if code < 300 else "suppressed"
+        c.execute("UPDATE messages SET status=%s, approved_by=%s, body=%s, outbox_id=%s, note=COALESCE(note,'')||%s WHERE id=%s",
+                  (status, a.approved_by, body, (r.get("item") or r).get("id") if isinstance(r, dict) else None,
+                   "" if code < 300 else f" | outbox refused: {r.get('error') or r}", mid))
+        db.audit(c, a.approved_by, "message_" + status, message_id=mid)
+        return {"status": status, "outbox": r}
+
+
+@app.post("/v1/messages/{mid}/reject")
+def reject_message(mid: int, a: Approve):
+    with db.conn() as c:
+        c.execute("UPDATE messages SET status='rejected', approved_by=%s WHERE id=%s AND status='draft'", (a.approved_by, mid))
+    return {"ok": True}
+
+
+@app.get("/v1/digest")
+def digest():
+    _, act = mock("GET", "/org/activation")
+    with db.conn() as c:
+        q = c.execute("SELECT kind, priority, count(*) n FROM review_queue WHERE status='open' GROUP BY 1,2").fetchall()
+        drafts = c.execute("SELECT count(*) n FROM messages WHERE status='draft'").fetchone()["n"]
+        sent = c.execute("SELECT count(*) n FROM messages WHERE status='recorded'").fetchone()["n"]
+        supp = c.execute("SELECT count(*) n FROM messages WHERE status='suppressed'").fetchone()["n"]
+        unanswered = c.execute("""SELECT count(*) n FROM signups s WHERE NOT EXISTS
+                                  (SELECT 1 FROM messages m WHERE m.person_id=s.person_id AND m.status='recorded')""").fetchone()["n"]
+        gifts_t = c.execute("SELECT COALESCE(sum(amount),0) t, count(*) n FROM gifts WHERE status='approved'").fetchone()
+    urgent = sum(r["n"] for r in q if r["priority"] == "urgent")
+    return {
+        "as_of": act.get("as_of"), "pipeline": act.get("counts"), "rule": act.get("rule"),
+        "urgent": urgent, "needs_person": {r["kind"]: r["n"] for r in q},
+        "drafts_waiting": drafts, "messages_recorded": sent, "messages_suppressed": supp,
+        "signups_without_reply": unanswered,
+        "gifts_approved": {"count": gifts_t["n"], "total": str(gifts_t["t"])},
+    }

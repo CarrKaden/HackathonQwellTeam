@@ -122,10 +122,11 @@
       <div class="compose"><input id="smsText" placeholder="Text message" onkeydown="if(event.key==='Enter')sendSms()"><button class="pink" onclick="sendSms()">Send</button></div>
     </div></div>
     <div class="card">
-      <h2>From phone</h2>
-      <input id="smsFrom" value="+1 512-555-0199" style="max-width:260px">
+      <h2>From phone</h2><p class="muted" style="margin-top:-8px">Default is Alex's number from the signup demo.</p>
+      <input id="smsFrom" value="+1 512-555-0142" style="max-width:260px">
       <p class="muted">Try:</p>
       <div class="row">
+        <button class="ghost" onclick="quick('New job, so I only have about 15 minutes a week now. Also please pause the fundraising emails, but keep the program updates coming!')">Alex: less time + pause fundraising</button>
         <button class="ghost" onclick="quick('Hi! I saw the signup on your site, can I help with events?')">Ask to help</button>
         <button class="ghost" onclick="quick('I own a coffee shop on East 6th, could we partner?')">Business owner</button>
         <button class="ghost" onclick="quick('STOP')">STOP</button>
@@ -152,6 +153,7 @@
 
 <!-- OPS -->
 <section id="tab-ops" class="hidden">
+  <div class="card" id="digest"></div>
   <div class="stats" id="stats"></div>
   <div class="card">
     <div class="row" style="justify-content:space-between"><h2 style="margin:0">Needs a person</h2>
@@ -159,8 +161,14 @@
     <table style="margin-top:12px"><thead><tr><th>#</th><th>Priority</th><th>Kind</th><th>Person</th><th>What</th><th></th></tr></thead><tbody id="queue"></tbody></table>
   </div>
   <div class="card">
+    <h2>Drafts waiting for approval</h2>
+    <p class="muted" style="margin-top:-8px">Approving records the message in the mock outbox. Nothing is delivered. Messages to someone who opted out of that purpose are suppressed.</p>
+    <div id="drafts"></div>
+  </div>
+  <div class="card hidden" id="matchCard"></div>
+  <div class="card">
     <h2>People</h2>
-    <table><thead><tr><th>Ref</th><th>Name</th><th>Contact</th><th>Skills</th><th>Min/week</th><th>Consent by purpose</th></tr></thead><tbody id="people"></tbody></table>
+    <table><thead><tr><th>Ref</th><th>Name</th><th>Contact</th><th>Skills</th><th>Min/week</th><th>Consent by purpose</th><th></th></tr></thead><tbody id="people"></tbody></table>
   </div>
   <div class="card">
     <h2>Gifts</h2>
@@ -194,7 +202,7 @@ function show(id, html){ const el=$(id); el.innerHTML=html; el.style.display="bl
 /* signup */
 function fillAlex(){
   const f=$("#signupForm");
-  f.first_name.value="Alex"; f.last_name.value="Reyes"; f.pronouns.value="they/them"; f.email.value="alex.reyes@example.net";
+  f.first_name.value="Alex"; f.last_name.value="Reyes"; f.pronouns.value="they/them"; f.email.value="alex.reyes@example.net"; f.phone.value="512-555-0142";
   f.zip.value="78702"; f.skills.value="Editing and proofreading"; f.availability.value="About 40 minutes a week";
   f.interests.value="Newsletters and community news";
 }
@@ -227,7 +235,7 @@ async function sendSms(){
     bubble("Handed to a person on the team right now. No automated reply.", "sys");
     show("#smsResult", `<div class="alert"><b>Urgent: possible crisis.</b> Queue item #${last.id}. A team member responds personally.\n${esc(last.summary)}</div>`);
   } else if(last){
-    bubble("Received. A person will reply (draft goes through approval).", "sys");
+    bubble(/Updated:/.test(last.summary) ? "Got it. Your preferences are updated. A person will follow up." : "Received. A person will reply (draft goes through approval).", "sys");
     show("#smsResult", `Queue item #${last.id} · ${esc(last.kind)}\n${esc(last.summary)}`);
   }
 }
@@ -245,7 +253,8 @@ async function sendGift(){
 /* ops */
 const chip = (s) => `<span class="chip ${esc(s)}">${esc(String(s).replace(/_/g," "))}</span>`;
 async function loadOps(){
-  const [q, p, g] = await Promise.all([api("/v1/review-queue"), api("/v1/people"), api("/v1/gifts")]);
+  const [q, p, g, d, dr, sent] = await Promise.all([api("/v1/review-queue"), api("/v1/people"), api("/v1/gifts"), api("/v1/digest"), api("/v1/messages?status=draft"), api("/v1/messages?status=recorded")]);
+  renderDigest(d); renderDrafts(dr, sent);
   const urgent = q.filter(x=>x.priority==="urgent").length;
   $("#stats").innerHTML = `<div class="stat"><span>Urgent</span><b style="color:${urgent?'#C8302A':'inherit'}">${urgent}</b></div>
     <div class="stat"><span>Needs a person</span><b>${q.length}</b></div>
@@ -255,7 +264,8 @@ async function loadOps(){
     <td><button class="ghost" onclick="resolve(${x.id})">Done</button></td></tr>`).join("") || `<tr><td colspan="6" class="muted">Nothing waiting.</td></tr>`;
   $("#people").innerHTML = p.map(x=>`<tr><td>${esc(x.person_ref)}</td><td>${esc([x.first_name,x.last_name].filter(Boolean).join(" "))}${x.pronouns?` <span class="muted">(${esc(x.pronouns)})</span>`:""}</td>
     <td>${esc(x.contacts||"")}</td><td>${esc(x.skills||"")}</td><td>${x.minutes_per_week??"—"}</td>
-    <td>${Object.entries(x.consents||{}).map(([k,v])=>`${chip(v)} <span class="muted">${esc(k.replace(/_/g," "))}</span>`).join("<br>")}</td></tr>`).join("") || `<tr><td colspan="6" class="muted">No one yet.</td></tr>`;
+    <td>${Object.entries(x.consents||{}).map(([k,v])=>`${chip(v)} <span class="muted">${esc(k.replace(/_/g," "))}</span>`).join("<br>")}</td>
+    <td><button class="pink" onclick="match('${esc(x.person_ref)}')">Match a task</button></td></tr>`).join("") || `<tr><td colspan="7" class="muted">No one yet.</td></tr>`;
   $("#gifts").innerHTML = g.gifts.map(x=>`<tr><td>${x.id}</td><td>${esc(x.gift_date||"")}</td><td>${esc(x.donor_label||"")}</td><td>$${esc(x.amount||"")}</td><td>${esc(x.purpose||"")}</td><td>${esc(x.reference||"")}</td>
     <td>${chip(x.status)}${x.duplicate_of?` <span class="muted">of #${x.duplicate_of}</span>`:""}</td>
     <td>${x.status==="pending"?`<button class="pink" onclick="approveGift(${x.id})">Approve</button>`:esc(x.approved_by||"")}</td></tr>`).join("") || `<tr><td colspan="8" class="muted">No gifts yet.</td></tr>`;
@@ -263,7 +273,41 @@ async function loadOps(){
 function who(){ const w=$("#who").value.trim(); if(!w) toast("Add your name first."); return w; }
 async function resolve(id){ const w=who(); if(!w) return; await api(`/v1/review-queue/${id}/resolve`, {resolved_by:w}); loadOps(); }
 async function approveGift(id){ const w=who(); if(!w) return; await api(`/v1/gifts/${id}/approve`, {resolved_by:w}); loadOps(); }
-async function resetAll(){ if(confirm("Clear all demo data?")){ await api("/v1/reset", {}); loadOps(); toast("Demo data cleared."); } }
+function renderDigest(d){
+  if(!d || !d.pipeline){ $("#digest").innerHTML = `<h2>Clayton's digest</h2><p class="muted">Start the mock API to see pipeline counts.</p>`; return; }
+  const pc=d.pipeline, np=Object.entries(d.needs_person||{});
+  $("#digest").innerHTML = `<h2>Clayton's digest <span class="muted" style="font-size:14px;font-weight:600">as of ${esc(d.as_of)} (scenario clock)</span></h2>
+   <p><b>Volunteer pipeline:</b> ${pc.active} active, ${pc.inactive} inactive, ${pc.never_activated} never activated, ${pc.paused} paused, ${pc.withdrawn} withdrawn. <span class="muted">(matches GET /org/activation)</span></p>
+   <p><b>This week here:</b> ${d.messages_recorded} message(s) approved and recorded, ${d.messages_suppressed} suppressed by preferences, ${d.drafts_waiting} draft(s) waiting, ${d.signups_without_reply} signup(s) with no reply yet. Gifts approved: ${d.gifts_approved.count} totalling $${Number(d.gifts_approved.total).toLocaleString()}.</p>
+   <p><b>Needs you:</b> ${d.urgent ? `<span class="chip urgent">${d.urgent} urgent</span> ` : ""}${np.length ? np.map(([k,n])=>`${n} ${esc(k.replace(/_/g," "))}`).join(", ") : "nothing right now."}</p>
+   <p><b>Next action:</b> ${d.urgent ? "Handle the urgent item first: a person responds, never the system." : d.drafts_waiting ? "Review the waiting drafts." : d.signups_without_reply ? "Match a first task for each signup without a reply." : "All caught up."}</p>`;
+}
+function renderDrafts(dr, sent){
+  $("#drafts").innerHTML = (dr.map(m=>`<div style="border:1px solid var(--track);border-radius:12px;padding:12px;margin-bottom:10px">
+     <div class="row" style="justify-content:space-between"><b>To ${esc(m.first_name)} (${esc(m.person_ref)}) · ${esc(m.channel)} · ${esc(m.to_addr)}</b>${chip(m.purpose)}</div>
+     ${m.subject?`<div class="muted">Subject: ${esc(m.subject)}</div>`:""}
+     <div class="muted">Why: ${esc(m.note||"")}</div>
+     <textarea id="draft-${m.id}" style="margin-top:8px;min-height:120px">${esc(m.body)}</textarea>
+     <div class="row" style="margin-top:8px"><button class="pink" onclick="approveMsg(${m.id})">Approve and record</button><button class="ghost" onclick="rejectMsg(${m.id})">Reject</button></div>
+   </div>`).join("") || `<p class="muted">No drafts waiting.</p>`) +
+   (sent.length ? `<p class="muted"><b>Recorded (not sent):</b> ${sent.map(m=>`#${m.id} to ${esc(m.first_name)} · ${esc(m.purpose)} · ${esc(m.outbox_id||"")} · by ${esc(m.approved_by)}`).join("<br>")}</p>` : "");
+}
+async function match(ref){
+  const d = await api(`/v1/people/${ref}/matches`); const c=$("#matchCard"); c.classList.remove("hidden");
+  c.innerHTML = `<div class="row" style="justify-content:space-between"><h2 style="margin:0">First task for ${esc(ref)}</h2><button class="ghost" onclick="matchCard.classList.add('hidden')">Close</button></div>
+    <p class="muted">${d.minutes_per_week ? `${d.minutes_per_week} minutes a week` : "Time not given"}${d.remote_only ? " · remote or access needs" : ""}</p>
+    ${d.note ? `<div class="alert">${esc(d.note)}</div>` : ""}
+    <table><thead><tr><th>Opening</th><th>Minutes</th><th>Why it fits</th><th></th></tr></thead><tbody>
+    ${d.matches.map(m=>`<tr><td><b>${esc(m.title)}</b><br><span class="muted">${esc(m.opp_id)} · due ${esc(m.due)}</span></td><td>${m.minutes_needed}</td><td>${esc(m.reason)}</td>
+      <td><button class="pink" onclick="offer('${esc(ref)}','${esc(m.opp_id)}')">Draft offer</button></td></tr>`).join("") || `<tr><td colspan="4" class="muted">No open tasks.</td></tr>`}</tbody></table>`;
+  c.scrollIntoView({behavior:"smooth"});
+}
+async function offer(ref, opp){ const r = await api(`/v1/people/${ref}/offer`, {opp_id:opp}); if(r.message_id){ toast("Draft ready for approval."); $("#matchCard").classList.add("hidden"); loadOps(); } }
+async function approveMsg(id){ const w=who(); if(!w) return;
+  const r = await api(`/v1/messages/${id}/approve`, {approved_by:w, body:$("#draft-"+id).value});
+  if(r.status) toast(r.status==="recorded" ? "Recorded in the outbox. Nothing was delivered." : "Suppressed: "+(r.reason||"preference")); loadOps(); }
+async function rejectMsg(id){ const w=who(); if(!w) return; await api(`/v1/messages/${id}/reject`, {approved_by:w}); loadOps(); }
+async function resetAll(){ if(confirm("Clear all demo data?")){ await api("/v1/reset", {}); $("#thread").innerHTML=""; loadOps(); toast("Demo data cleared."); } }
 </script>
 </body>
 </html>

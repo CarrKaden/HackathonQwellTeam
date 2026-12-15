@@ -168,8 +168,10 @@ def handle(c, ev: Inbound):
     else:
         if pid is None:
             pid, _ = upsert_person(c, ev.sender, ev.person_ref)
-        qid = queue(c, "needs_person", f"New {ev.channel} message: {ev.body[:140]}", pid, event_id)
-        result.update(handled_as="queued_for_reply", person_id=pid, review_id=qid)
+        changes = apply_updates(c, pid, ev.body, event_id)
+        qid = queue(c, "needs_person", f"New {ev.channel} message: {ev.body[:140]}"
+                    + (f" | Updated: {'; '.join(changes)}" if changes else ""), pid, event_id)
+        result.update(handled_as="queued_for_reply", person_id=pid, review_id=qid, updates=changes)
     c.execute("UPDATE inbound_events SET handled_as=%s, person_id=COALESCE(person_id,%s) WHERE id=%s",
               (result.get("handled_as"), result.get("person_id"), event_id))
     return result
@@ -238,3 +240,20 @@ def handle_gift(c, ev: Inbound, event_id):
 
 def text_of(f):
     return " ".join(str(v) for v in f.values() if isinstance(v, str))
+
+
+def apply_updates(c, pid, body, event_id):
+    """Remember what a person tells us in their own words: less time, or pause a purpose."""
+    changes = []
+    mins = minutes_per_week(body)
+    if mins:
+        r = c.execute("SELECT id, minutes_per_week FROM signups WHERE person_id=%s ORDER BY id DESC LIMIT 1", (pid,)).fetchone()
+        if r and r["minutes_per_week"] != mins:
+            c.execute("UPDATE signups SET minutes_per_week=%s, availability_text=%s WHERE id=%s", (mins, body[:200], r["id"]))
+            changes.append(f"availability {r['minutes_per_week']} -> {mins} min/week; re-match tasks")
+    if re.search(r"\b(pause|stop|no more|fewer)\b[^.]*\b(fundrais\w*|donation|appeal|asks? for money)", body, re.I):
+        set_consent(c, pid, "fundraising_appeals", "paused", f"message, event {event_id}")
+        changes.append("fundraising appeals paused (program updates unchanged)")
+    if changes:
+        audit(c, "pipeline", "preferences_updated", person_id=pid, changes=changes)
+    return changes
